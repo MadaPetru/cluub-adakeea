@@ -40,45 +40,39 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="relative z-40 mx-auto w-full max-w-6xl px-5 py-4">
-      <div className="flex items-center justify-between gap-4">
-        <Link href="/" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link href="/" className="site-header__brand" onClick={() => setOpen(false)}>
           <Image
             src="/brand/adakeea-logo.jpg"
             alt="Adakeea Grill"
-            width={52}
-            height={52}
-            className="h-12 w-12 rounded-full border border-[var(--accent)]/50 object-cover shadow-md transition group-hover:scale-[1.03]"
+            width={44}
+            height={44}
+            className="site-header__logo"
             priority
           />
-          <span className="display text-xl font-semibold leading-tight text-[var(--brand)] sm:text-2xl">
+          <span className="site-header__name">
             Adakeea
-            <span className="mt-0.5 block text-[0.65rem] font-bold uppercase tracking-[0.22em] text-[var(--accent-ink)]/80 sm:text-xs">
-              Grill
-            </span>
+            <span className="site-header__tag">Grill</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 text-sm font-semibold text-[var(--ink-soft)] md:flex">
+        <nav className="site-header__nav" aria-label="Principal">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-full px-3 py-2 hover:text-[var(--brand)]">
+            <Link key={l.href} href={l.href}>
               {l.label}
             </Link>
           ))}
-          {isAdmin ? (
-            <Link href="/admin" className="rounded-full px-3 py-2 hover:text-[var(--brand)]">
-              Admin
-            </Link>
-          ) : null}
-          <Link href="/club" className="btn btn-accent ml-2 px-4 py-2 text-sm">
+          {isAdmin ? <Link href="/admin">Admin</Link> : null}
+          <Link href="/club" className="btn btn-accent" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
             Club
           </Link>
           {loaded && user ? (
-            <button type="button" className="btn btn-ghost ml-1 px-3 py-2 text-sm" onClick={logout}>
+            <button type="button" className="btn btn-ghost" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }} onClick={logout}>
               Ieși
             </button>
           ) : loaded ? (
-            <Link href="/login" className="btn btn-ghost ml-1 px-3 py-2 text-sm">
+            <Link href="/login" className="btn btn-ghost" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
               Intră
             </Link>
           ) : null}
@@ -86,9 +80,10 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="btn btn-ghost px-3 py-2 text-sm md:hidden"
+          className="btn btn-ghost site-header__toggle"
+          style={{ padding: "0.55rem 0.9rem", fontSize: "0.875rem" }}
           aria-expanded={open}
-          aria-label="Meniu"
+          aria-label="Deschide meniul"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? "Închide" : "Meniu"}
@@ -96,42 +91,26 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div className="panel absolute left-5 right-5 top-full mt-2 space-y-1 rounded-2xl p-3 shadow-xl md:hidden">
+        <div className="panel site-header__drawer">
           {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="block rounded-xl px-3 py-3 font-semibold hover:bg-white/60"
-              onClick={() => setOpen(false)}
-            >
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
               {l.label}
             </Link>
           ))}
           {isAdmin ? (
-            <Link
-              href="/admin"
-              className="block rounded-xl px-3 py-3 font-semibold hover:bg-white/60"
-              onClick={() => setOpen(false)}
-            >
+            <Link href="/admin" onClick={() => setOpen(false)}>
               Admin
             </Link>
           ) : null}
-          <Link href="/club" className="btn btn-accent mt-2 w-full text-sm" onClick={() => setOpen(false)}>
+          <Link href="/club" className="btn btn-accent" style={{ textAlign: "center", marginTop: "0.35rem" }} onClick={() => setOpen(false)}>
             Club Adakeea
           </Link>
           {user ? (
-            <button
-              type="button"
-              className="btn btn-ghost mt-1 w-full text-sm"
-              onClick={() => {
-                setOpen(false);
-                logout();
-              }}
-            >
+            <button type="button" className="btn btn-ghost" style={{ width: "100%", marginTop: "0.25rem" }} onClick={logout}>
               Ieși ({user.username || user.name})
             </button>
           ) : (
-            <Link href="/login" className="btn btn-ghost mt-1 w-full text-sm" onClick={() => setOpen(false)}>
+            <Link href="/login" className="btn btn-ghost" style={{ textAlign: "center", marginTop: "0.25rem" }} onClick={() => setOpen(false)}>
               Intră / Înregistrează-te
             </Link>
           )}

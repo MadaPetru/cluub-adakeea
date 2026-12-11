@@ -24,9 +24,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ro">
-      <body className={`${fraunces.variable} ${manrope.variable} flex min-h-screen flex-col antialiased`}>
+      <body className={`${fraunces.variable} ${manrope.variable} antialiased`}>
         <Providers>
-          <div className="flex min-h-screen flex-col">
+          <div className="shell">
             {children}
             <SiteFooter />
           </div>

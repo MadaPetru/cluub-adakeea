@@ -33,48 +33,58 @@ export default function ClubPage() {
   }, [load]);
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="page">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-5 pb-16 pt-6 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--ink-soft)]">
-          Club Adakeea
-        </p>
-        <h1 className="display mt-2 text-4xl text-[var(--brand)]">Codul tău</h1>
-        <p className="mt-2 text-sm text-[var(--ink-soft)]">
-          Arată QR-ul la casă după plată. Se reînnoiește automat.
-        </p>
+      <main className="section">
+        <div className="section__inner" style={{ maxWidth: "28rem", textAlign: "center" }}>
+          <p className="eyebrow">Club Adakeea</p>
+          <h1 className="display section__title">Codul tău</h1>
+          <p className="section__lead" style={{ marginInline: "auto" }}>
+            Arată QR-ul la casă după plată. Se reînnoiește automat.
+          </p>
 
-        {error ? <p className="mt-6 text-red-700">{error}</p> : null}
+          {error ? <p style={{ marginTop: "1.5rem", color: "#b91c1c" }}>{error}</p> : null}
 
-        {qr ? (
-          <div className="panel fade-up mx-auto mt-8 max-w-sm rounded-[1.75rem] p-6">
-            <p className="font-semibold">{qr.name}</p>
-            <p className="mt-1 text-3xl font-bold text-[var(--brand)]">{qr.points} pct</p>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={qr.dataUrl}
-              alt="Club Adakeea QR"
-              className="pulse-soft mx-auto mt-5 rounded-2xl bg-white p-3"
-            />
-            <button type="button" className="btn btn-ghost mt-4 w-full text-sm" onClick={load}>
-              Reînnoiește QR
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary mt-2 w-full text-sm"
-              onClick={() => navigator.clipboard.writeText(qr.token)}
-            >
-              Copiază token (test admin)
-            </button>
-          </div>
-        ) : (
-          <p className="mt-10 text-[var(--ink-soft)]">Se încarcă…</p>
-        )}
+          {qr ? (
+            <div className="panel fade-up" style={{ marginTop: "2rem", borderRadius: "var(--radius-lg)", padding: "1.5rem" }}>
+              <p style={{ margin: 0, fontWeight: 650 }}>{qr.name}</p>
+              <p style={{ margin: "0.35rem 0 0", fontSize: "1.75rem", fontWeight: 700, color: "var(--brand)" }}>
+                {qr.points} pct
+              </p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qr.dataUrl}
+                alt="Club Adakeea QR"
+                className="pulse-soft"
+                style={{
+                  margin: "1.25rem auto 0",
+                  borderRadius: "1rem",
+                  background: "#fff",
+                  padding: "0.75rem",
+                  width: "min(100%, 16rem)",
+                }}
+              />
+              <button type="button" className="btn btn-ghost" style={{ width: "100%", marginTop: "1rem" }} onClick={load}>
+                Reînnoiește QR
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{ width: "100%", marginTop: "0.5rem" }}
+                onClick={() => navigator.clipboard.writeText(qr.token)}
+              >
+                Copiază token (test admin)
+              </button>
+            </div>
+          ) : (
+            <p style={{ marginTop: "2.5rem", color: "var(--ink-soft)" }}>Se încarcă…</p>
+          )}
 
-        <div className="mt-8 flex justify-center gap-3 text-sm">
-          <Link href="/menu" className="font-semibold text-[var(--brand)]">
-            Meniul zilei
-          </Link>
+          <p style={{ marginTop: "2rem" }}>
+            <Link href="/menu" style={{ fontWeight: 650, color: "var(--brand)" }}>
+              Meniul zilei →
+            </Link>
+          </p>
         </div>
       </main>
     </div>

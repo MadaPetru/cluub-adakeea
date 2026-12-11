@@ -11,49 +11,62 @@ export default async function MenuPage() {
   });
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="page">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16 pt-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--ink-soft)]">
-          Adakeea Grill
-        </p>
-        <h1 className="display mt-2 text-5xl text-[var(--brand)]">Meniul zilei</h1>
-        {menu ? (
-          <article className="panel fade-up mt-8 rounded-[1.75rem] p-6 sm:p-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="display text-3xl">{menu.title}</h2>
-              <p className="text-sm text-[var(--ink-soft)]">
-                {new Date(menu.menuDate).toLocaleDateString("ro-RO", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}
-              </p>
-            </div>
-            {menu.body ? (
-              <p className="mt-3 text-sm text-[var(--ink-soft)]">{menu.body}</p>
-            ) : null}
-            <ul className="mt-6 divide-y divide-[var(--line)]">
-              {menu.items.map((item) => (
-                <li key={item.id} className="flex items-start justify-between gap-4 py-4">
-                  <div>
-                    <p className="font-semibold text-[var(--ink)]">{item.name}</p>
-                    {item.description ? (
-                      <p className="mt-1 text-sm text-[var(--ink-soft)]">{item.description}</p>
-                    ) : null}
-                  </div>
-                  <p className="shrink-0 text-lg font-bold text-[var(--brand)]">
-                    {item.price.toFixed(2)} <span className="text-sm font-semibold">RON</span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ) : (
-          <article className="panel mt-8 rounded-[1.75rem] p-8 text-[var(--ink-soft)]">
-            Meniul zilei va apărea aici când este publicat din panoul Admin.
-          </article>
-        )}
+      <main className="section">
+        <div className="section__inner" style={{ maxWidth: "42rem" }}>
+          <p className="eyebrow">Adakeea Grill</p>
+          <h1 className="display section__title">Meniul zilei</h1>
+          {menu ? (
+            <article className="panel fade-up" style={{ marginTop: "2rem", borderRadius: "var(--radius-lg)", padding: "clamp(1.25rem, 4vw, 2rem)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "end", justifyContent: "space-between", gap: "0.75rem" }}>
+                <h2 className="display" style={{ margin: 0, fontSize: "1.75rem" }}>
+                  {menu.title}
+                </h2>
+                <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--ink-soft)" }}>
+                  {new Date(menu.menuDate).toLocaleDateString("ro-RO", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  })}
+                </p>
+              </div>
+              {menu.body ? (
+                <p style={{ margin: "0.75rem 0 0", color: "var(--ink-soft)", lineHeight: 1.55 }}>{menu.body}</p>
+              ) : null}
+              <ul style={{ listStyle: "none", margin: "1.5rem 0 0", padding: 0 }}>
+                {menu.items.map((item) => (
+                  <li
+                    key={item.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: "1rem",
+                      padding: "1rem 0",
+                      borderTop: "1px solid var(--line)",
+                    }}
+                  >
+                    <div>
+                      <p style={{ margin: 0, fontWeight: 650 }}>{item.name}</p>
+                      {item.description ? (
+                        <p style={{ margin: "0.35rem 0 0", fontSize: "0.9rem", color: "var(--ink-soft)" }}>
+                          {item.description}
+                        </p>
+                      ) : null}
+                    </div>
+                    <p style={{ margin: 0, flexShrink: 0, fontWeight: 700, color: "var(--brand)", fontSize: "1.05rem" }}>
+                      {item.price.toFixed(2)} RON
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ) : (
+            <article className="panel" style={{ marginTop: "2rem", borderRadius: "var(--radius-lg)", padding: "2rem", color: "var(--ink-soft)" }}>
+              Meniul zilei va apărea aici când este publicat din panoul Admin.
+            </article>
+          )}
+        </div>
       </main>
     </div>
   );

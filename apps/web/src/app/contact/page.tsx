@@ -8,76 +8,86 @@ export default async function ContactPage() {
   const restaurant = await prisma.restaurantSettings.findUnique({ where: { id: 1 } });
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="page">
       <SiteHeader />
-      <main className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-5 pb-16 pt-6 lg:grid-cols-2">
-        <section>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--ink-soft)]">
-            Ne găsești
-          </p>
-          <h1 className="display mt-2 text-5xl text-[var(--brand)]">Contact</h1>
-          <div className="panel mt-8 space-y-4 rounded-[1.75rem] p-8 text-[var(--ink-soft)]">
-            <p>
-              <span className="font-semibold text-[var(--ink)]">Adresă</span>
-              <br />
-              {restaurant?.address}
-            </p>
-            <p>
-              <span className="font-semibold text-[var(--ink)]">Program</span>
-              <br />
-              {restaurant?.hours}
-            </p>
-            <p>
-              <span className="font-semibold text-[var(--ink)]">Telefon</span>
-              <br />
-              <a className="underline" href={`tel:${restaurant?.phone}`}>
-                {restaurant?.phone}
-              </a>
-            </p>
-            <p>
-              <span className="font-semibold text-[var(--ink)]">WhatsApp</span>
-              <br />
-              <a
-                className="underline"
-                href={`https://wa.me/${restaurant?.whatsapp?.replace(/\D/g, "")}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Scrie-ne pe WhatsApp
-              </a>
-            </p>
-            <p>
-              <span className="font-semibold text-[var(--ink)]">Email</span>
-              <br />
-              <a className="underline" href={`mailto:${restaurant?.email}`}>
-                {restaurant?.email}
-              </a>
-            </p>
+      <main className="section">
+        <div className="section__inner">
+          <p className="eyebrow">Ne găsești</p>
+          <h1 className="display section__title">Contact</h1>
+          <p className="section__lead">Locație, program și formular pentru feedback sau probleme.</p>
+
+          <div
+            style={{
+              display: "grid",
+              gap: "1.5rem",
+              marginTop: "2rem",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <div className="panel" style={{ borderRadius: "var(--radius-lg)", padding: "1.5rem", lineHeight: 1.6, color: "var(--ink-soft)" }}>
+                <p style={{ margin: "0 0 1rem" }}>
+                  <strong style={{ color: "var(--ink)" }}>Adresă</strong>
+                  <br />
+                  {restaurant?.address}
+                </p>
+                <p style={{ margin: "0 0 1rem" }}>
+                  <strong style={{ color: "var(--ink)" }}>Program</strong>
+                  <br />
+                  {restaurant?.hours}
+                </p>
+                <p style={{ margin: "0 0 1rem" }}>
+                  <strong style={{ color: "var(--ink)" }}>Telefon</strong>
+                  <br />
+                  <a href={`tel:${restaurant?.phone}`} style={{ textDecoration: "underline" }}>
+                    {restaurant?.phone}
+                  </a>
+                </p>
+                <p style={{ margin: "0 0 1rem" }}>
+                  <strong style={{ color: "var(--ink)" }}>WhatsApp</strong>
+                  <br />
+                  <a
+                    href={`https://wa.me/${restaurant?.whatsapp?.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: "underline" }}
+                  >
+                    Scrie-ne pe WhatsApp
+                  </a>
+                </p>
+                <p style={{ margin: 0 }}>
+                  <strong style={{ color: "var(--ink)" }}>Email</strong>
+                  <br />
+                  <a href={`mailto:${restaurant?.email}`} style={{ textDecoration: "underline" }}>
+                    {restaurant?.email}
+                  </a>
+                </p>
+              </div>
+              <ContactForm />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div className="panel" style={{ overflow: "hidden", borderRadius: "var(--radius-lg)" }}>
+                <iframe
+                  title="Adakeea Grill map"
+                  src={restaurant?.mapEmbedUrl || "about:blank"}
+                  style={{ width: "100%", height: "min(50vh, 26rem)", border: 0, display: "block" }}
+                  loading="lazy"
+                />
+              </div>
+              {restaurant?.mapLat && restaurant?.mapLng ? (
+                <a
+                  className="btn btn-ghost"
+                  href={`https://www.openstreetmap.org/?mlat=${restaurant.mapLat}&mlon=${restaurant.mapLng}#map=17/${restaurant.mapLat}/${restaurant.mapLng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Deschide pe OpenStreetMap
+                </a>
+              ) : null}
+            </div>
           </div>
-          <div className="mt-6">
-            <ContactForm />
-          </div>
-        </section>
-        <section className="space-y-4">
-          <div className="panel overflow-hidden rounded-[1.75rem]">
-            <iframe
-              title="Adakeea Grill map"
-              src={restaurant?.mapEmbedUrl || "about:blank"}
-              className="h-[320px] w-full border-0 lg:h-[420px]"
-              loading="lazy"
-            />
-          </div>
-          {restaurant?.mapLat && restaurant?.mapLng ? (
-            <a
-              className="btn btn-ghost w-full text-sm"
-              href={`https://www.openstreetmap.org/?mlat=${restaurant.mapLat}&mlon=${restaurant.mapLng}#map=17/${restaurant.mapLat}/${restaurant.mapLng}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Deschide pe OpenStreetMap
-            </a>
-          ) : null}
-        </section>
+        </div>
       </main>
     </div>
   );

@@ -28,21 +28,20 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 p-4">
-      <div className="panel mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl p-5 shadow-2xl sm:flex-row sm:items-center">
-        <p className="flex-1 text-sm text-[var(--ink-soft)]">
-          Folosim cookie-uri necesare pentru autentificare și, opțional, pentru îmbunătățirea
-          experienței. Detalii în{" "}
-          <Link href="/cookies" className="font-semibold text-[var(--brand)] underline">
+    <div className="cookie-banner">
+      <div className="panel cookie-banner__card">
+        <p style={{ margin: 0, flex: 1, fontSize: "0.9rem", color: "var(--ink-soft)", lineHeight: 1.5 }}>
+          Folosim cookie-uri necesare pentru autentificare. Detalii în{" "}
+          <Link href="/cookies" style={{ fontWeight: 650, color: "var(--brand)", textDecoration: "underline" }}>
             Politica de cookie-uri
           </Link>
           .
         </p>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <button type="button" className="btn btn-ghost px-4 py-2 text-sm" onClick={() => save("necessary")}>
+        <div className="cookie-banner__actions">
+          <button type="button" className="btn btn-ghost" style={{ padding: "0.65rem 1rem", fontSize: "0.875rem" }} onClick={() => save("necessary")}>
             Doar necesare
           </button>
-          <button type="button" className="btn btn-primary px-4 py-2 text-sm" onClick={() => save("all")}>
+          <button type="button" className="btn btn-primary" style={{ padding: "0.65rem 1rem", fontSize: "0.875rem" }} onClick={() => save("all")}>
             Accept toate
           </button>
         </div>
