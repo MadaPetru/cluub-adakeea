@@ -7,7 +7,7 @@ import { entitlementsForRole } from "@/lib/rbac/resolve";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") || "/club";
+  const next = searchParams.get("next") || "/menu";
 
   if (code) {
     const supabase = await createClient();
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
         username: data.user.user_metadata?.username || null,
       });
       const canAdmin = (await entitlementsForRole(profile.role)).includes(ENTITLEMENTS.ADMIN_PANEL);
-      const dest = canAdmin && next === "/club" ? "/admin" : next;
+      const dest = canAdmin && (next === "/club" || next === "/menu") ? "/admin" : next;
       return NextResponse.redirect(`${origin}${dest}`);
     }
   }

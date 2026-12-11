@@ -17,6 +17,7 @@ type Settings = {
   pointsPerRon: number;
   minBillForPoints: number;
   publicMenuHistoryLimit: number;
+  loyaltyQrEnabled: boolean;
 };
 
 type FbStatus = {
@@ -44,6 +45,7 @@ export function SettingsClient() {
         setForm({
           ...d.restaurant,
           publicMenuHistoryLimit: d.restaurant?.publicMenuHistoryLimit ?? 1,
+          loyaltyQrEnabled: !!d.restaurant?.loyaltyQrEnabled,
         }),
       );
     loadSocial();
@@ -77,6 +79,7 @@ export function SettingsClient() {
         pointsPerRon: Number(form.pointsPerRon),
         minBillForPoints: Number(form.minBillForPoints),
         publicMenuHistoryLimit: Number(form.publicMenuHistoryLimit),
+        loyaltyQrEnabled: !!form.loyaltyQrEnabled,
       }),
     });
     const data = await res.json();
@@ -221,6 +224,21 @@ export function SettingsClient() {
           />
           <span className="mt-1 block text-xs font-normal text-[#9aaf99]">
             1 = doar meniul curent; 2 = azi + 1 din trecut; maxim 30.
+          </span>
+        </label>
+        <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={!!form.loyaltyQrEnabled}
+            onChange={(e) => set("loyaltyQrEnabled", e.target.checked)}
+          />
+          <span>
+            <span className="font-semibold">Card loialitate / QR vizibil pentru clienți</span>
+            <span className="mt-1 block text-xs font-normal text-[#9aaf99]">
+              Afișează /club, QR pe home și linkurile „Puncte”. Ține dezactivat până e integrat POS-ul.
+              Poți forța și din secret: <code>LOYALTY_QR_ENABLED=true|false</code>.
+            </span>
           </span>
         </label>
         {form.mapEmbedUrl ? (

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
+import { isLoyaltyQrEnabled } from "@/lib/features";
 import { SITE_URL } from "@/lib/site";
 import { REVALIDATE_PUBLIC } from "@/lib/seo";
 
@@ -9,9 +10,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   let menuUpdated = now;
   let eventUpdated = now;
+  let loyaltyQr = false;
 
   try {
-    const [latestMenu, latestEvent] = await Promise.all([
+    const [latestMenu, latestEvent, loyalty] = await Promise.all([
       prisma.dailyMenu.findFirst({
         where: { published: true },
         orderBy: { updatedAt: "desc" },
@@ -21,9 +23,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         orderBy: { updatedAt: "desc" },
         select: { updatedAt: true },
       }),
+      isLoyaltyQrEnabled(),
     ]);
     if (latestMenu?.updatedAt) menuUpdated = latestMenu.updatedAt;
     if (latestEvent?.updatedAt) eventUpdated = latestEvent.updatedAt;
+    loyaltyQr = loyalty;
   } catch {
     // Build-time / DB unavailable — fall back to now
   }
@@ -54,12 +58,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/club`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
       url: `${SITE_URL}/terms`,
       lastModified: now,
       changeFrequency: "yearly",
@@ -78,6 +76,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.2,
     },
   ];
+
+  if (loyaltyQr) {
+    entries.splice(4, 0, {
+      url: `${SITE_URL}/club`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    });
+  }
 
   return entries;
 }

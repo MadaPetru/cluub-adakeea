@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useFeatures } from "@/components/FeaturesProvider";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 export function HomeHero({ tagline }: { tagline?: string | null }) {
   const { t } = useLocale();
+  const { loyaltyQr } = useFeatures();
 
   return (
     <section className="hero fade-up" aria-label="Adakeea Grill">
@@ -34,9 +36,11 @@ export function HomeHero({ tagline }: { tagline?: string | null }) {
           <Link href="/events" className="btn btn-ghost" prefetch>
             {t.nav.events}
           </Link>
-          <Link href="/club" className="btn btn-ghost" prefetch>
-            {t.home.ctaLoyalty}
-          </Link>
+          {loyaltyQr ? (
+            <Link href="/club" className="btn btn-ghost" prefetch>
+              {t.home.ctaLoyalty}
+            </Link>
+          ) : null}
         </div>
       </div>
     </section>

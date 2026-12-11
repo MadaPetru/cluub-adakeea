@@ -10,7 +10,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
   const { t } = useLocale();
   const router = useRouter();
   const search = useSearchParams();
-  const next = search.get("next") || "/club";
+  const next = search.get("next") || "/menu";
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");

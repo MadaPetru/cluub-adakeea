@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useFeatures } from "@/components/FeaturesProvider";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { ENTITLEMENTS } from "@/lib/rbac";
 import { createClient } from "@/lib/supabase/client";
@@ -17,6 +18,7 @@ type Me = {
 
 export function SiteHeader() {
   const { t } = useLocale();
+  const { loyaltyQr } = useFeatures();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<Me>(null);
   const [loaded, setLoaded] = useState(false);
@@ -77,9 +79,11 @@ export function SiteHeader() {
             <LanguageSwitcher compact />
           </div>
           <div className="site-header__actions">
-            <Link href="/club" className="btn btn-accent" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
-              {t.nav.loyalty}
-            </Link>
+            {loyaltyQr ? (
+              <Link href="/club" className="btn btn-accent" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
+                {t.nav.loyalty}
+              </Link>
+            ) : null}
             {loaded && user ? (
               <button type="button" className="btn btn-ghost" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }} onClick={logout}>
                 {t.nav.logout}
@@ -115,9 +119,11 @@ export function SiteHeader() {
               {t.nav.admin}
             </Link>
           ) : null}
-          <Link href="/club" className="btn btn-accent" style={{ textAlign: "center", marginTop: "0.35rem" }} onClick={() => setOpen(false)}>
-            {t.nav.loyaltyFull}
-          </Link>
+          {loyaltyQr ? (
+            <Link href="/club" className="btn btn-accent" style={{ textAlign: "center", marginTop: "0.35rem" }} onClick={() => setOpen(false)}>
+              {t.nav.loyaltyFull}
+            </Link>
+          ) : null}
           {user ? (
             <button type="button" className="btn btn-ghost" style={{ width: "100%", marginTop: "0.25rem" }} onClick={logout}>
               {t.nav.logout} ({user.username || user.name})

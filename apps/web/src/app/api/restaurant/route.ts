@@ -23,6 +23,7 @@ const patchSchema = z.object({
   pointsPerRon: z.number().positive().optional(),
   minBillForPoints: z.number().nonnegative().optional(),
   publicMenuHistoryLimit: z.number().int().min(1).max(30).optional(),
+  loyaltyQrEnabled: z.boolean().optional(),
 });
 
 export async function PATCH(req: Request) {

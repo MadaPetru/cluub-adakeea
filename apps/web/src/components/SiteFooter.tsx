@@ -4,11 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useFeatures } from "@/components/FeaturesProvider";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 export function SiteFooter() {
   const pathname = usePathname();
   const { t } = useLocale();
+  const { loyaltyQr } = useFeatures();
   if (pathname.startsWith("/admin")) return null;
 
   return (
@@ -38,7 +40,7 @@ export function SiteFooter() {
             <p className="site-footer__col-title">{t.footer.explore}</p>
             <Link href="/menu">{t.nav.menu}</Link>
             <Link href="/events">{t.nav.events}</Link>
-            <Link href="/club">{t.nav.loyalty}</Link>
+            {loyaltyQr ? <Link href="/club">{t.nav.loyalty}</Link> : null}
             <Link href="/contact">{t.nav.contact}</Link>
           </div>
           <div className="site-footer__col">

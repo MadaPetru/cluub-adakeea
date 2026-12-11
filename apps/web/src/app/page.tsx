@@ -13,6 +13,7 @@ import {
   restaurantJsonLd,
   websiteJsonLd,
 } from "@/lib/seo";
+import { isLoyaltyQrEnabled } from "@/lib/features";
 import { SITE_DESCRIPTION_RO, SITE_NAME } from "@/lib/site";
 
 export const revalidate = REVALIDATE_PUBLIC;
@@ -34,7 +35,7 @@ export default async function HomePage() {
   const take = Math.min(30, Math.max(1, restaurant?.publicMenuHistoryLimit ?? 1));
   const now = new Date();
 
-  const [menus, events] = await Promise.all([
+  const [menus, events, loyaltyQr] = await Promise.all([
     prisma.dailyMenu.findMany({
       where: { published: true },
       orderBy: [{ menuDate: "desc" }, { createdAt: "desc" }],
@@ -49,6 +50,7 @@ export default async function HomePage() {
       orderBy: { startsAt: "asc" },
       take: 4,
     }),
+    isLoyaltyQrEnabled(),
   ]);
 
   return (
@@ -58,7 +60,7 @@ export default async function HomePage() {
       <main>
         <HomeHero tagline={restaurant?.tagline} />
         <HomeHighlights menus={menus} events={events} fallbackAddress={restaurant?.address} />
-        <HomeQrSection />
+        {loyaltyQr ? <HomeQrSection /> : null}
       </main>
     </div>
   );

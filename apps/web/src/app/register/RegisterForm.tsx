@@ -49,7 +49,7 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
       router.push("/login");
       return;
     }
-    router.push("/club");
+    router.push("/menu");
     router.refresh();
   }
 
@@ -58,7 +58,7 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/club`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/menu`,
       },
     });
   }

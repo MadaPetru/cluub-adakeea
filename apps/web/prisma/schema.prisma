@@ -121,6 +121,8 @@ model RestaurantSettings {
   minBillForPoints       Float  @default(0)
   /// How many published daily menus guests can see (today + past). Min 1.
   publicMenuHistoryLimit Int    @default(1)
+  /// Guest-facing loyalty QR card (/club, home QR, nav). Off until POS is integrated.
+  loyaltyQrEnabled       Boolean @default(false)
 }
 
 /// Entitlements granted by a role. Editable in Admin → Utilizatori.
