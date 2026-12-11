@@ -56,11 +56,12 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
 
   async function google() {
     const supabase = createClient();
-    const origin = window.location.origin;
+    // Must match the current host + an allowlisted URL in Supabase Auth → Redirect URLs.
+    // If Supabase "Site URL" is still http://localhost:3000, prod OAuth will bounce there.
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
   }
