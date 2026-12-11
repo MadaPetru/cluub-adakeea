@@ -1,34 +1,25 @@
-import NextAuth from "next-auth";
-import { NextResponse } from "next/server";
-import { authConfig } from "@/lib/auth.config";
+import { NextResponse, type NextRequest } from "next/server";
+import { updateSession } from "@/lib/supabase/middleware";
 
-const { auth } = NextAuth(authConfig);
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const { supabaseResponse, user } = await updateSession(request);
 
-export default auth((req) => {
-  const { pathname } = req.nextUrl;
-  const isLoggedIn = !!req.auth?.user;
-  const role = req.auth?.user?.role;
-
-  if (pathname.startsWith("/admin")) {
-    if (!isLoggedIn) {
-      const url = new URL("/login", req.url);
-      url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
-    }
-    if (role !== "ADMIN") {
-      return NextResponse.redirect(new URL("/", req.url));
-    }
-  }
-
-  if (pathname.startsWith("/club") && !isLoggedIn) {
-    const url = new URL("/login", req.url);
-    url.searchParams.set("next", "/club");
+  if ((pathname.startsWith("/admin") || pathname.startsWith("/club")) && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
-  return NextResponse.next();
-});
+  return supabaseResponse;
+}
 
 export const config = {
-  matcher: ["/admin/:path*", "/club/:path*"],
+  matcher: [
+    /*
+     * Refresh Supabase session on most routes; skip static assets.
+     */
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };

@@ -9,8 +9,8 @@ export default function CookiesPage() {
       </p>
       <h2 className="display text-xl text-[var(--ink)]">Necesare</h2>
       <p>
-        Cookie-uri de sesiune / autentificare (Auth.js) — obligatorii pentru login, Club și Admin.
-        Fără ele, zonele protejate nu funcționează.
+        Cookie-uri de sesiune / autentificare (Supabase Auth) — obligatorii pentru login, Club și
+        Admin. Fără ele, zonele protejate nu funcționează.
       </p>
       <h2 className="display text-xl text-[var(--ink)]">Preferințe</h2>
       <p>

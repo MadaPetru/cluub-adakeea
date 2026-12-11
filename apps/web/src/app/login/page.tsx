@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { isGoogleAuthEnabled } from "@/lib/auth";
 import { LoginForm } from "./LoginForm";
 
 export default function LoginPage() {
-  const googleEnabled = isGoogleAuthEnabled();
+  const googleEnabled = process.env.NEXT_PUBLIC_SUPABASE_GOOGLE !== "false";
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-10">

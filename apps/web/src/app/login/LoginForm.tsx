@@ -1,9 +1,9 @@
 "use client";
 
-import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
@@ -18,16 +18,30 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const res = await signIn("credentials", {
-      username: username.toLowerCase().trim(),
-      password,
-      redirect: false,
-    });
-    setLoading(false);
-    if (res?.error) {
+
+    const supabase = createClient();
+    const lookup = await fetch("/api/auth/lookup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: username.toLowerCase().trim() }),
+    }).then((r) => r.json());
+
+    if (!lookup.email) {
+      setLoading(false);
       setError("Username sau parolă incorrectă.");
       return;
     }
+
+    const { error: signError } = await supabase.auth.signInWithPassword({
+      email: lookup.email,
+      password,
+    });
+    setLoading(false);
+    if (signError) {
+      setError("Username sau parolă incorrectă.");
+      return;
+    }
+
     const me = await fetch("/api/auth/me").then((r) => r.json());
     if (me.user?.role === "ADMIN") {
       router.push(next.startsWith("/admin") ? next : "/admin");
@@ -35,6 +49,17 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
       router.push(next);
     }
     router.refresh();
+  }
+
+  async function google() {
+    const supabase = createClient();
+    const origin = window.location.origin;
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
   }
 
   return (
@@ -68,16 +93,12 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
       </form>
 
       {googleEnabled ? (
-        <button
-          type="button"
-          className="btn btn-ghost w-full"
-          onClick={() => signIn("google", { callbackUrl: next })}
-        >
+        <button type="button" className="btn btn-ghost w-full" onClick={google}>
           Continuă cu Google
         </button>
       ) : (
         <p className="text-center text-xs text-[var(--ink-soft)]">
-          Google OAuth se activează când setezi AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET.
+          Activează Google în Supabase Dashboard → Authentication → Providers.
         </p>
       )}
 

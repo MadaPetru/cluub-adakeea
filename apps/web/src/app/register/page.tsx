@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { isGoogleAuthEnabled } from "@/lib/auth";
 import { RegisterForm } from "./RegisterForm";
 
 export default function RegisterPage() {
+  const googleEnabled = process.env.NEXT_PUBLIC_SUPABASE_GOOGLE !== "false";
+
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-10">
       <Link href="/" className="mb-8 flex items-center justify-center gap-3">
@@ -20,7 +21,7 @@ export default function RegisterPage() {
         Creează cont Club Adakeea cu username și parolă.
       </p>
       <div className="mt-8">
-        <RegisterForm googleEnabled={isGoogleAuthEnabled()} />
+        <RegisterForm googleEnabled={googleEnabled} />
       </div>
     </div>
   );

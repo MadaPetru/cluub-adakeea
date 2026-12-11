@@ -2,19 +2,42 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 const links = [
   { href: "/menu", label: "Meniu" },
   { href: "/contact", label: "Contact" },
 ];
 
+type Me = {
+  username: string;
+  name: string;
+  role: string;
+} | null;
+
 export function SiteHeader() {
-  const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
-  const user = session?.user;
+  const [user, setUser] = useState<Me>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => {
+        setUser(d.user ?? null);
+        setLoaded(true);
+      })
+      .catch(() => setLoaded(true));
+  }, []);
+
   const isAdmin = user?.role === "ADMIN";
+
+  async function logout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  }
 
   return (
     <header className="relative z-40 mx-auto w-full max-w-6xl px-5 py-4">
@@ -50,19 +73,15 @@ export function SiteHeader() {
           <Link href="/club" className="btn btn-accent ml-2 px-4 py-2 text-sm">
             Club
           </Link>
-          {status === "authenticated" ? (
-            <button
-              type="button"
-              className="btn btn-ghost ml-1 px-3 py-2 text-sm"
-              onClick={() => signOut({ callbackUrl: "/" })}
-            >
+          {loaded && user ? (
+            <button type="button" className="btn btn-ghost ml-1 px-3 py-2 text-sm" onClick={logout}>
               Ieși
             </button>
-          ) : (
+          ) : loaded ? (
             <Link href="/login" className="btn btn-ghost ml-1 px-3 py-2 text-sm">
               Intră
             </Link>
-          )}
+          ) : null}
         </nav>
 
         <button
@@ -97,30 +116,22 @@ export function SiteHeader() {
               Admin
             </Link>
           ) : null}
-          <Link
-            href="/club"
-            className="btn btn-accent mt-2 w-full text-sm"
-            onClick={() => setOpen(false)}
-          >
+          <Link href="/club" className="btn btn-accent mt-2 w-full text-sm" onClick={() => setOpen(false)}>
             Club Adakeea
           </Link>
-          {status === "authenticated" ? (
+          {user ? (
             <button
               type="button"
               className="btn btn-ghost mt-1 w-full text-sm"
               onClick={() => {
                 setOpen(false);
-                signOut({ callbackUrl: "/" });
+                logout();
               }}
             >
-              Ieși ({user?.username || user?.name})
+              Ieși ({user.username || user.name})
             </button>
           ) : (
-            <Link
-              href="/login"
-              className="btn btn-ghost mt-1 w-full text-sm"
-              onClick={() => setOpen(false)}
-            >
+            <Link href="/login" className="btn btn-ghost mt-1 w-full text-sm" onClick={() => setOpen(false)}>
               Intră / Înregistrează-te
             </Link>
           )}

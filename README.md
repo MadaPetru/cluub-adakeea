@@ -1,10 +1,10 @@
 # Club Adakeea
 
-Website + loyalty for **Adakeea Grill** — Next.js on **Vercel**, Postgres via **Neon** (Vercel Marketplace).
+Website + loyalty for **Adakeea Grill** — Next.js on **Vercel**, **Supabase** (Auth + Postgres).
 
 ## Stack
 
-- `apps/web` — Next.js App Router, Auth.js (username/password + Google), Prisma
+- `apps/web` — Next.js App Router, Supabase Auth (username/password + Google), Prisma
 - `packages/pos` — POS provider factory (mock by default)
 - `apps/mobile` — Expo (later)
 
@@ -15,53 +15,46 @@ Website + loyalty for **Adakeea Grill** — Next.js on **Vercel**, Postgres via 
 | USER  | Club QR / puncte |
 | ADMIN | Meniuri, POS, useri, statistici, setări, mesaje |
 
-## Local (same Vercel DB)
+## Local
 
 ```bash
 npm install
-npx vercel link          # project club-adakeea
-npx vercel env pull apps/web/.env.local
+cp apps/web/.env.example apps/web/.env
+# fill Supabase URL/keys + DATABASE_URL / DIRECT_URL from Supabase dashboard
+npm run db:push -w @club-adakeea/web
+npm run db:seed -w @club-adakeea/web
 npm run dev
 ```
 
-Demo seed (rulează o dată pe DB):
-
-```bash
-npm run db:seed -w @club-adakeea/web
-```
+Demo:
 
 | Username | Parolă       | Rol   |
 |----------|--------------|-------|
 | `alex`   | `adakeea123` | USER  |
 | `admin`  | `adakeea123` | ADMIN |
 
-## Google OAuth
+## Google OAuth (Supabase)
 
-Configure in Google Cloud Console + Vercel env:
-
-- `AUTH_GOOGLE_ID`
-- `AUTH_GOOGLE_SECRET`
-- Redirect: `https://<your-domain>/api/auth/callback/google`
+1. Supabase Dashboard → Authentication → Providers → Google
+2. Client ID / Secret from Google Cloud Console
+3. Redirect URLs in Supabase + Google:
+   - `https://hdxvyqocpgverftlemvo.supabase.co/auth/v1/callback`
+   - Site URL / additional: `https://club-adakeea.vercel.app/auth/callback`
 
 ## Facebook (postare meniu)
 
-1. Creează o app în [Meta for Developers](https://developers.facebook.com/) cu produsul **Facebook Login**.
-2. Adaugă pe Vercel: `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`.
-3. Valid OAuth Redirect URI: `https://club-adakeea.vercel.app/api/social/facebook/callback`
-4. Permisiuni: `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`
-5. Admin → Setări → **Conectează Facebook** (Page-ul restaurantului)
-6. La publicarea meniului, bifează **Facebook**
+1. Meta App + `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` pe Vercel
+2. Redirect: `https://club-adakeea.vercel.app/api/social/facebook/callback`
+3. Admin → Setări → Conectează Facebook
+4. La publicare meniu, bifează Facebook
 
 ## Deploy
 
 - **Production:** https://club-adakeea.vercel.app  
-- **Repo (Cursor Origin):** https://cursor.com/codebase/mada-petru/club-adakeea  
-- **Vercel project:** https://vercel.com/madapetrus-projects/club-adakeea  
-- **DB:** Neon (`club-adakeea-db`) on Vercel Marketplace (production / preview / development)
+- **GitHub:** https://github.com/MadaPetru/cluub-adakeea  
+- **Supabase:** https://supabase.com/dashboard/project/hdxvyqocpgverftlemvo  
 
 ```bash
 npx vercel          # preview
 npx vercel --prod   # production
 ```
-
-Build runs `prisma generate && prisma db push && next build`.

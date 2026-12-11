@@ -16,3 +16,7 @@ apps/web/prisma/dev.db-journal
 
 .vercel
 .env*
+!.env.example
+.supabase-db-pass.tmp
+.supabase-working-url.tmp
+supabase/.temp

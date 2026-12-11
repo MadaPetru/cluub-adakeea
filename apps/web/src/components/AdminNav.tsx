@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { createClient } from "@/lib/supabase/client";
 
 const items = [
   { href: "/admin", label: "Dashboard" },
@@ -16,6 +16,12 @@ const items = [
 
 export function AdminNav() {
   const pathname = usePathname();
+
+  async function logout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  }
 
   return (
     <header className="border-b border-white/10 bg-[var(--brand)] text-[#eef4ea]">
@@ -37,11 +43,7 @@ export function AdminNav() {
           <Link href="/" className="rounded-full px-3 py-1.5 hover:bg-white/10">
             Site
           </Link>
-          <button
-            type="button"
-            className="rounded-full px-3 py-1.5 hover:bg-white/10"
-            onClick={() => signOut({ callbackUrl: "/" })}
-          >
+          <button type="button" className="rounded-full px-3 py-1.5 hover:bg-white/10" onClick={logout}>
             Ieși
           </button>
         </div>

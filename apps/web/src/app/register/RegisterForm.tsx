@@ -1,9 +1,9 @@
 "use client";
 
-import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
@@ -37,18 +37,28 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
       return;
     }
 
-    const login = await signIn("credentials", {
-      username: username.toLowerCase().trim(),
+    const supabase = createClient();
+    const { error: signError } = await supabase.auth.signInWithPassword({
+      email: email.toLowerCase().trim(),
       password,
-      redirect: false,
     });
     setLoading(false);
-    if (login?.error) {
+    if (signError) {
       router.push("/login");
       return;
     }
     router.push("/club");
     router.refresh();
+  }
+
+  async function google() {
+    const supabase = createClient();
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/club`,
+      },
+    });
   }
 
   return (
@@ -117,11 +127,7 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
       </form>
 
       {googleEnabled ? (
-        <button
-          type="button"
-          className="btn btn-ghost w-full"
-          onClick={() => signIn("google", { callbackUrl: "/club" })}
-        >
+        <button type="button" className="btn btn-ghost w-full" onClick={google}>
           Continuă cu Google
         </button>
       ) : null}
