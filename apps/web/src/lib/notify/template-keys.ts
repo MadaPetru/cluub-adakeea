@@ -5,37 +5,46 @@ export const EMAIL_TEMPLATE_KEYS = {
 
 export type EmailTemplateKey = (typeof EMAIL_TEMPLATE_KEYS)[keyof typeof EMAIL_TEMPLATE_KEYS];
 
+export type EmailPlaceholderMeta = {
+  key: string;
+  label: string;
+};
+
 export const EMAIL_TEMPLATE_META: Record<
   EmailTemplateKey,
-  { name: string; placeholders: string[]; description: string }
+  { name: string; shortName: string; placeholders: EmailPlaceholderMeta[]; description: string }
 > = {
   MENU_CREATED: {
-    name: "Email după meniu nou",
-    description: "Trimis tuturor utilizatorilor când publici un meniu.",
+    name: "Schiță email — meniu nou",
+    shortName: "Meniu nou",
+    description:
+      "Email separat, trimis automat când publici un meniu. Fiecare placeholder se completează din meniul creat.",
     placeholders: [
-      "{{menu}}",
-      "{{menu_title}}",
-      "{{menu_date}}",
-      "{{menu_price}}",
-      "{{menu_url}}",
-      "{{restaurant_name}}",
-      "{{site_url}}",
-      "{{guest_name}}",
+      { key: "{{menu}}", label: "Bloc HTML cu meniul creat (titlu, dată, feluri, prețuri)" },
+      { key: "{{menu_title}}", label: "Titlul meniului creat" },
+      { key: "{{menu_date}}", label: "Data meniului (format românesc)" },
+      { key: "{{menu_price}}", label: "Prețul meniului complet, dacă e setat" },
+      { key: "{{menu_url}}", label: "Link către pagina /menu" },
+      { key: "{{restaurant_name}}", label: "Numele restaurantului din setări" },
+      { key: "{{site_url}}", label: "Adresa site-ului" },
+      { key: "{{guest_name}}", label: "Prenumele destinatarului (gol dacă lipsește)" },
     ],
   },
   EVENT_CREATED: {
-    name: "Email după eveniment nou",
-    description: "Trimis tuturor utilizatorilor când creezi un eveniment.",
+    name: "Schiță email — eveniment nou",
+    shortName: "Eveniment nou",
+    description:
+      "Email separat, trimis automat când creezi un eveniment. Fiecare placeholder se completează din evenimentul creat.",
     placeholders: [
-      "{{event}}",
-      "{{event_title}}",
-      "{{event_when}}",
-      "{{event_location}}",
-      "{{event_description}}",
-      "{{event_url}}",
-      "{{restaurant_name}}",
-      "{{site_url}}",
-      "{{guest_name}}",
+      { key: "{{event}}", label: "Bloc HTML cu evenimentul creat (titlu, dată, locație, descriere)" },
+      { key: "{{event_title}}", label: "Titlul evenimentului creat" },
+      { key: "{{event_when}}", label: "Data și ora începerii" },
+      { key: "{{event_location}}", label: "Locația evenimentului (sau adresa restaurantului)" },
+      { key: "{{event_description}}", label: "Descrierea evenimentului" },
+      { key: "{{event_url}}", label: "Link către pagina /events" },
+      { key: "{{restaurant_name}}", label: "Numele restaurantului din setări" },
+      { key: "{{site_url}}", label: "Adresa site-ului" },
+      { key: "{{guest_name}}", label: "Prenumele destinatarului (gol dacă lipsește)" },
     ],
   },
 };

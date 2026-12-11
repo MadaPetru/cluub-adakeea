@@ -17,7 +17,7 @@ const items: {
   { href: "/admin/events", label: "Evenimente", entitlement: ENTITLEMENTS.EVENTS_MANAGE },
   {
     href: "/admin/email-templates",
-    label: "Email",
+    label: "Șabloane email",
     anyOf: [ENTITLEMENTS.SETTINGS_MANAGE, ENTITLEMENTS.MENU_MANAGE, ENTITLEMENTS.EVENTS_MANAGE],
   },
   { href: "/admin/pos", label: "POS / Puncte", entitlement: ENTITLEMENTS.POS_OPERATE },

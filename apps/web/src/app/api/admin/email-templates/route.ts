@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { ENTITLEMENTS } from "@/lib/rbac";
 import { requireAnyEntitlement } from "@/lib/rbac/access";
 import { isMailConfigured } from "@/lib/notify/mailer";
+import { buildEmailPreviewSamples } from "@/lib/notify/preview-samples";
 import { EMAIL_TEMPLATE_KEYS, EMAIL_TEMPLATE_META, type EmailTemplateKey } from "@/lib/notify/template-keys";
 import { ensureEmailTemplates, listEmailTemplates } from "@/lib/notify/templates";
 import { getVapidPublicKey } from "@/lib/notify/push";
@@ -18,10 +19,14 @@ export async function GET() {
   const admin = await requireAnyEntitlement([...EMAIL_TEMPLATE_ACCESS]);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const templates = await listEmailTemplates();
+  const [templates, preview] = await Promise.all([
+    listEmailTemplates(),
+    buildEmailPreviewSamples(),
+  ]);
   return NextResponse.json({
     templates,
     meta: EMAIL_TEMPLATE_META,
+    preview,
     mail: {
       configured: isMailConfigured(),
       from: process.env.EMAIL_FROM || process.env.RESEND_FROM || null,
