@@ -108,7 +108,13 @@ export function SettingsClient() {
   return (
     <div>
       <h1 className="display text-4xl">Setări restaurant</h1>
-      <p className="mt-2 text-sm text-[#b7c7b6]">Contact, program, hartă, social și puncte.</p>
+      <p className="mt-2 text-sm text-[#b7c7b6]">
+        Contact, program, hartă, social și puncte. Template-uri email:{" "}
+        <a href="/admin/email-templates" className="font-semibold text-[var(--accent)] underline">
+          Admin → Email
+        </a>
+        .
+      </p>
 
       <section className="mt-6 max-w-2xl rounded-2xl border border-white/10 bg-white/5 p-5">
         <h2 className="display text-2xl">Rețele sociale</h2>

@@ -2,14 +2,20 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ENTITLEMENTS } from "@/lib/rbac";
-import { requireEntitlement } from "@/lib/rbac/access";
+import { requireAnyEntitlement } from "@/lib/rbac/access";
 import { isMailConfigured } from "@/lib/notify/mailer";
 import { EMAIL_TEMPLATE_KEYS, EMAIL_TEMPLATE_META, type EmailTemplateKey } from "@/lib/notify/template-keys";
 import { ensureEmailTemplates, listEmailTemplates } from "@/lib/notify/templates";
 import { getVapidPublicKey } from "@/lib/notify/push";
 
+const EMAIL_TEMPLATE_ACCESS = [
+  ENTITLEMENTS.SETTINGS_MANAGE,
+  ENTITLEMENTS.MENU_MANAGE,
+  ENTITLEMENTS.EVENTS_MANAGE,
+] as const;
+
 export async function GET() {
-  const admin = await requireEntitlement(ENTITLEMENTS.SETTINGS_MANAGE);
+  const admin = await requireAnyEntitlement([...EMAIL_TEMPLATE_ACCESS]);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const templates = await listEmailTemplates();
@@ -36,7 +42,7 @@ const patchSchema = z.object({
 });
 
 export async function PATCH(req: Request) {
-  const admin = await requireEntitlement(ENTITLEMENTS.SETTINGS_MANAGE);
+  const admin = await requireAnyEntitlement([...EMAIL_TEMPLATE_ACCESS]);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   await ensureEmailTemplates();
