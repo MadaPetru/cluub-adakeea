@@ -30,7 +30,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
 
     if (!lookup.email) {
       setLoading(false);
-      setError("Username sau parolă incorrectă.");
+      setError(t.auth.invalidCredentials);
       return;
     }
 
@@ -40,7 +40,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
     });
     setLoading(false);
     if (signError) {
-      setError("Username sau parolă incorrectă.");
+      setError(t.auth.invalidCredentials);
       return;
     }
 
@@ -69,7 +69,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
     <div className="fade-up space-y-4">
       <form onSubmit={onSubmit} className="panel space-y-4 rounded-[1.5rem] p-6">
         <label className="block text-sm font-semibold">
-          Username
+          {t.auth.username}
           <input
             className="input mt-1"
             autoComplete="username"
@@ -79,7 +79,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
           />
         </label>
         <label className="block text-sm font-semibold">
-          Parolă
+          {t.auth.password}
           <input
             className="input mt-1"
             type="password"

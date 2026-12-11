@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { createClient } from "@/lib/supabase/client";
 
 export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
+  const { t } = useLocale();
   const router = useRouter();
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
@@ -65,22 +67,22 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
     <div className="fade-up space-y-4">
       <form onSubmit={onSubmit} className="panel space-y-4 rounded-[1.5rem] p-6">
         <label className="block text-sm font-semibold">
-          Nume
+          {t.auth.name}
           <input className="input mt-1" value={name} onChange={(e) => setName(e.target.value)} required />
         </label>
         <label className="block text-sm font-semibold">
-          Username
+          {t.auth.username}
           <input
             className="input mt-1"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             pattern="[a-zA-Z0-9_]{3,32}"
-            title="3–32 caractere: litere, cifre, _"
+            title={t.auth.usernameHint}
             required
           />
         </label>
         <label className="block text-sm font-semibold">
-          Email
+          {t.auth.email}
           <input
             className="input mt-1"
             type="email"
@@ -90,7 +92,7 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
           />
         </label>
         <label className="block text-sm font-semibold">
-          Parolă
+          {t.auth.password}
           <input
             className="input mt-1"
             type="password"
@@ -109,33 +111,33 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
             required
           />
           <span>
-            Accept{" "}
+            {t.auth.acceptTermsPrefix}{" "}
             <Link href="/terms" className="font-semibold text-[var(--brand)] underline">
-              Termenii și condițiile
+              {t.auth.terms}
             </Link>{" "}
-            și{" "}
+            {t.auth.acceptTermsAnd}{" "}
             <Link href="/privacy" className="font-semibold text-[var(--brand)] underline">
-              Politica de confidențialitate
+              {t.auth.privacy}
             </Link>
             .
           </span>
         </label>
         {error ? <p className="text-sm text-red-700">{error}</p> : null}
         <button className="btn btn-primary w-full" disabled={loading || !terms} type="submit">
-          {loading ? "…" : "Creează cont"}
+          {loading ? "…" : t.auth.submitRegister}
         </button>
       </form>
 
       {googleEnabled ? (
         <button type="button" className="btn btn-ghost w-full" onClick={google}>
-          Continuă cu Google
+          {t.auth.continueGoogle}
         </button>
       ) : null}
 
       <p className="text-center text-sm text-[var(--ink-soft)]">
-        Ai deja cont?{" "}
+        {t.auth.hasAccount}{" "}
         <Link href="/login" className="font-semibold text-[var(--brand)]">
-          Autentifică-te
+          {t.auth.loginLink}
         </Link>
       </p>
     </div>
