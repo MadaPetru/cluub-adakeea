@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ENTITLEMENTS } from "@/lib/rbac";
 import { requireEntitlement } from "@/lib/rbac/access";
+import { broadcastEventCreated } from "@/lib/notify/broadcast";
 import { postEventToFacebook } from "@/lib/social/facebook";
 
 export async function GET(req: Request) {
@@ -48,7 +49,12 @@ const postSchema = z.object({
   endsAt: z.string().datetime().nullable().optional(),
   published: z.boolean().optional(),
   imageUrl: z.string().optional(),
-  share: z.object({ facebook: z.boolean().optional() }).optional(),
+  share: z
+    .object({
+      facebook: z.boolean().optional(),
+      notify: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export async function POST(req: Request) {
@@ -83,7 +89,18 @@ export async function POST(req: Request) {
     social.facebook = await postEventToFacebook(event);
   }
 
-  return NextResponse.json({ event, social });
+  let notify: unknown = null;
+  if (parsed.data.share?.notify !== false) {
+    try {
+      notify = await broadcastEventCreated(event);
+    } catch (err) {
+      notify = {
+        error: err instanceof Error ? err.message : "Notify failed",
+      };
+    }
+  }
+
+  return NextResponse.json({ event, social, notify });
 }
 
 const patchSchema = z.object({

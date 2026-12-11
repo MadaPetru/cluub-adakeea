@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EnablePushButton } from "@/components/EnablePushButton";
 import { LoyaltyQrCard } from "@/components/LoyaltyQrCard";
 import { useLocale } from "@/i18n/LocaleProvider";
 
@@ -17,6 +18,7 @@ export function ClubPageContent() {
       <div style={{ marginTop: "1.5rem" }}>
         <LoyaltyQrCard />
       </div>
+      <EnablePushButton />
       <p style={{ marginTop: "2rem" }}>
         <Link href="/menu" style={{ fontWeight: 650, color: "var(--brand)" }}>
           {t.loyalty.toMenu}

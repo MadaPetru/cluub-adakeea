@@ -32,6 +32,7 @@ export default function AdminEventsPage() {
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [shareFacebook, setShareFacebook] = useState(false);
+  const [notifyUsers, setNotifyUsers] = useState(true);
   const [fbConnected, setFbConnected] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -78,7 +79,7 @@ export default function AdminEventsPage() {
         startsAt: toIso(startsAt),
         endsAt: endsAt ? toIso(endsAt) : null,
         published: true,
-        share: { facebook: shareFacebook },
+        share: { facebook: shareFacebook, notify: notifyUsers },
       }),
     });
     const data = await res.json();
@@ -93,6 +94,14 @@ export default function AdminEventsPage() {
       if (fb.ok) msg += ` Postat pe Facebook (${fb.pageName}).`;
       else if (fb.status === "skipped") msg += ` Facebook: ${fb.detail}`;
       else msg += ` Facebook eșuat: ${fb.detail}`;
+    }
+    if (notifyUsers && data.notify?.email) {
+      const e = data.notify.email;
+      if (!e.configured) msg += " Email: configurează RESEND_API_KEY.";
+      else msg += ` Email: ${e.sent}/${e.recipients} trimise.`;
+      if (data.notify.push && !data.notify.push.skipped) {
+        msg += ` Push: ${data.notify.push.sent} trimise.`;
+      }
     }
     setMessage(msg);
     setTitle("");
@@ -190,6 +199,21 @@ export default function AdminEventsPage() {
               />
             </label>
           </div>
+
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={notifyUsers}
+              onChange={(e) => setNotifyUsers(e.target.checked)}
+            />
+            <span>
+              <span className="font-semibold">Email + push către utilizatori</span>
+              <span className="block text-[#9aaf99]">
+                Template din Admin → Email. Push pe dispozitivele înregistrate.
+              </span>
+            </span>
+          </label>
 
           <label className="flex items-start gap-3 text-sm">
             <input

@@ -5,6 +5,7 @@ import { menuDetailInclude } from "@/lib/menu-include";
 import { titleWithMenuDate } from "@/lib/menu-title";
 import { ENTITLEMENTS } from "@/lib/rbac";
 import { requireEntitlement } from "@/lib/rbac/access";
+import { broadcastMenuCreated } from "@/lib/notify/broadcast";
 import { postMenuToFacebook } from "@/lib/social/facebook";
 
 export async function GET(req: Request) {
@@ -89,6 +90,7 @@ const postSchema = z.object({
   share: z
     .object({
       facebook: z.boolean().optional(),
+      notify: z.boolean().optional(),
     })
     .optional(),
 });
@@ -158,7 +160,18 @@ export async function POST(req: Request) {
     social.facebook = await postMenuToFacebook(menu);
   }
 
-  return NextResponse.json({ menu, social });
+  let notify: unknown = null;
+  if (parsed.data.share?.notify !== false) {
+    try {
+      notify = await broadcastMenuCreated(menu);
+    } catch (err) {
+      notify = {
+        error: err instanceof Error ? err.message : "Notify failed",
+      };
+    }
+  }
+
+  return NextResponse.json({ menu, social, notify });
 }
 
 export async function DELETE(req: Request) {

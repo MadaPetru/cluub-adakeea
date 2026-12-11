@@ -19,12 +19,17 @@ model User {
   role            String    @default("USER")
   qrSecret        String    @default("")
   points          Int       @default(0)
+  /// Receive broadcast emails (menu / events).
+  emailOptIn      Boolean   @default(true)
+  /// Receive push when a device is registered.
+  pushOptIn       Boolean   @default(true)
   termsAcceptedAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   transactions PointTransaction[]
   redemptions  Redemption[]
+  pushDevices  PushDevice[]
 }
 
 model PointTransaction {
@@ -174,4 +179,47 @@ model Event {
   imageUrl    String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+/// Editable email templates for broadcasts (Resend / SMTP).
+/// id = MENU_CREATED | EVENT_CREATED
+model EmailTemplate {
+  id        String   @id
+  name      String
+  subject   String
+  htmlBody  String
+  updatedAt DateTime @updatedAt
+}
+
+/// Web Push / mobile device tokens for broadcast notifications.
+model PushDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// web | fcm | expo
+  platform  String
+  endpoint  String?
+  p256dh    String?
+  auth      String?
+  token     String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([platform])
+  @@unique([endpoint])
+  @@unique([token])
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  channel   String
+  kind      String
+  refId     String?
+  status    String
+  detail    String   @default("")
+  sentCount Int      @default(0)
+  failCount Int      @default(0)
+  createdAt DateTime @default(now())
 }

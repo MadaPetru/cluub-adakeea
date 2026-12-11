@@ -13,6 +13,7 @@ const items: { href: string; label: string; entitlement: Entitlement }[] = [
   { href: "/admin/pos", label: "POS / Puncte", entitlement: ENTITLEMENTS.POS_OPERATE },
   { href: "/admin/users", label: "Utilizatori", entitlement: ENTITLEMENTS.USERS_MANAGE },
   { href: "/admin/messages", label: "Mesaje", entitlement: ENTITLEMENTS.MESSAGES_MANAGE },
+  { href: "/admin/email-templates", label: "Email", entitlement: ENTITLEMENTS.SETTINGS_MANAGE },
   { href: "/admin/settings", label: "Setări", entitlement: ENTITLEMENTS.SETTINGS_MANAGE },
 ];
 

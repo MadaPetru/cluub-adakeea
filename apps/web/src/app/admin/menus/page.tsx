@@ -63,6 +63,7 @@ export default function AdminMenusPage() {
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<MenuRow | null>(null);
   const [shareFacebook, setShareFacebook] = useState(false);
+  const [notifyUsers, setNotifyUsers] = useState(true);
   const [social, setSocial] = useState<SocialStatus | null>(null);
   const [historyQuery, setHistoryQuery] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -179,7 +180,7 @@ export default function AdminMenusPage() {
         body,
         menuPrice: parsedMenuPrice,
         courses: payloadCourses,
-        share: { facebook: shareFacebook },
+        share: { facebook: shareFacebook, notify: notifyUsers },
       }),
     });
     const data = await res.json();
@@ -193,6 +194,14 @@ export default function AdminMenusPage() {
       if (fb.ok) msg += ` Postat pe Facebook (${fb.pageName}).`;
       else if (fb.status === "skipped") msg += ` Facebook: ${fb.detail}`;
       else msg += ` Facebook eșuat: ${fb.detail}`;
+    }
+    if (notifyUsers && data.notify?.email) {
+      const e = data.notify.email;
+      if (!e.configured) msg += " Email: configurează RESEND_API_KEY.";
+      else msg += ` Email: ${e.sent}/${e.recipients} trimise.`;
+      if (data.notify.push && !data.notify.push.skipped) {
+        msg += ` Push: ${data.notify.push.sent} trimise.`;
+      }
     }
     setMessage(msg);
     setMenuPrice("");
@@ -349,8 +358,22 @@ export default function AdminMenusPage() {
             ))}
           </div>
 
-          <fieldset className="rounded-xl border border-white/10 p-4">
-            <legend className="px-1 text-sm font-semibold text-[#b7c7b6]">Postează și pe</legend>
+          <fieldset className="space-y-3 rounded-xl border border-white/10 p-4">
+            <legend className="px-1 text-sm font-semibold text-[#b7c7b6]">Notificări & social</legend>
+            <label className="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={notifyUsers}
+                onChange={(e) => setNotifyUsers(e.target.checked)}
+              />
+              <span>
+                <span className="font-semibold">Email + push către utilizatori</span>
+                <span className="block text-[#9aaf99]">
+                  Folosește template-ul din Admin → Email. Push dacă au dispozitiv înregistrat.
+                </span>
+              </span>
+            </label>
             <label className="flex items-start gap-3 text-sm">
               <input
                 type="checkbox"
