@@ -1,30 +1,27 @@
-"use client";
-
-import Link from "next/link";
-import { LoyaltyQrCard } from "@/components/LoyaltyQrCard";
+import type { Metadata } from "next";
+import { ClubPageContent } from "@/components/ClubPageContent";
 import { SiteHeader } from "@/components/SiteHeader";
-import { useLocale } from "@/i18n/LocaleProvider";
+import { absoluteUrl } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: "Card loialitate",
+  description:
+    "Cardul de loialitate Adakeea Grill — arată QR-ul la casă și acumulează puncte pentru recompense.",
+  alternates: { canonical: "/club" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    title: "Card loialitate · Adakeea Grill",
+    description: "Puncte și recompense la Adakeea Grill din Hidișelu de Jos.",
+    url: absoluteUrl("/club"),
+  },
+};
 
 export default function ClubPage() {
-  const { t } = useLocale();
-
   return (
     <div className="page">
       <SiteHeader />
       <main className="section">
-        <div className="section__inner" style={{ maxWidth: "28rem", textAlign: "center" }}>
-          <p className="eyebrow">{t.loyalty.eyebrow}</p>
-          <h1 className="display section__title">{t.loyalty.title}</h1>
-          <p className="section__lead" style={{ marginInline: "auto" }}>
-            {t.loyalty.lead}
-          </p>
-          <LoyaltyQrCard />
-          <p style={{ marginTop: "2rem" }}>
-            <Link href="/menu" style={{ fontWeight: 650, color: "var(--brand)" }}>
-              {t.loyalty.toMenu}
-            </Link>
-          </p>
-        </div>
+        <ClubPageContent />
       </main>
     </div>
   );

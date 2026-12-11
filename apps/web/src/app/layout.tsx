@@ -7,15 +7,17 @@ import { SITE_DESCRIPTION_RO, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-fraunces",
   display: "swap",
+  preload: true,
 });
 
 const manrope = Manrope({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-manrope",
   display: "swap",
+  preload: true,
 });
 
 export const viewport: Viewport = {
@@ -35,11 +37,15 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   keywords: [
     "Adakeea Grill",
+    "Club Adakeea",
     "Hidișelu de Jos",
-    "DN76",
+    "DN76 4",
     "restaurant Bihor",
+    "restaurant Oradea împrejurimi",
     "meniul zilei",
     "grill",
+    "evenimente restaurant",
+    "meciuri la TV",
     "loialitate",
     "rewards",
   ],
@@ -108,7 +114,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ro">
+    <html lang="ro" data-scroll-behavior="smooth">
       <body className={`${fraunces.variable} ${manrope.variable} antialiased`}>
         <Providers>
           <div className="shell">

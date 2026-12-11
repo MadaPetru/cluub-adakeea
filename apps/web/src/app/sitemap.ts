@@ -1,14 +1,83 @@
 import type { MetadataRoute } from "next";
+import { prisma } from "@/lib/db";
 import { SITE_URL } from "@/lib/site";
+import { REVALIDATE_PUBLIC } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = REVALIDATE_PUBLIC;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const paths = ["", "/menu", "/events", "/contact", "/club", "/login", "/register", "/terms", "/privacy", "/cookies"];
+  let menuUpdated = now;
+  let eventUpdated = now;
 
-  return paths.map((path) => ({
-    url: `${SITE_URL}${path || "/"}`,
-    lastModified: now,
-    changeFrequency: path === "/menu" || path === "/events" || path === "" ? "daily" : "weekly",
-    priority: path === "" ? 1 : path === "/menu" || path === "/events" || path === "/contact" ? 0.9 : 0.6,
-  }));
+  try {
+    const [latestMenu, latestEvent] = await Promise.all([
+      prisma.dailyMenu.findFirst({
+        where: { published: true },
+        orderBy: { updatedAt: "desc" },
+        select: { updatedAt: true },
+      }),
+      prisma.event.findFirst({
+        orderBy: { updatedAt: "desc" },
+        select: { updatedAt: true },
+      }),
+    ]);
+    if (latestMenu?.updatedAt) menuUpdated = latestMenu.updatedAt;
+    if (latestEvent?.updatedAt) eventUpdated = latestEvent.updatedAt;
+  } catch {
+    // Build-time / DB unavailable — fall back to now
+  }
+
+  const entries: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/`,
+      lastModified: menuUpdated > eventUpdated ? menuUpdated : eventUpdated,
+      changeFrequency: "daily",
+      priority: 1,
+    },
+    {
+      url: `${SITE_URL}/menu`,
+      lastModified: menuUpdated,
+      changeFrequency: "daily",
+      priority: 0.95,
+    },
+    {
+      url: `${SITE_URL}/events`,
+      lastModified: eventUpdated,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/contact`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/club`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/terms`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
+    {
+      url: `${SITE_URL}/privacy`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
+    {
+      url: `${SITE_URL}/cookies`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
+  ];
+
+  return entries;
 }

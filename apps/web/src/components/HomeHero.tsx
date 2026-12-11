@@ -13,11 +13,13 @@ export function HomeHero({ tagline }: { tagline?: string | null }) {
       <div className="hero__content">
         <Image
           src="/brand/adakeea-logo.jpg"
-          alt="Adakeea Grill"
+          alt="Adakeea Grill logo"
           width={160}
           height={160}
           className="hero__logo fade-up"
           priority
+          sizes="160px"
+          quality={85}
         />
         <h1 className="display hero__title fade-up" style={{ animationDelay: "80ms" }}>
           Adakeea Grill
@@ -26,10 +28,13 @@ export function HomeHero({ tagline }: { tagline?: string | null }) {
           {tagline ? `${tagline} — ${t.home.lead}` : t.home.lead}
         </p>
         <div className="hero__actions fade-up" style={{ animationDelay: "200ms" }}>
-          <Link href="/menu" className="btn btn-accent">
+          <Link href="/menu" className="btn btn-accent" prefetch>
             {t.home.ctaMenu}
           </Link>
-          <Link href="/club" className="btn btn-ghost">
+          <Link href="/events" className="btn btn-ghost" prefetch>
+            {t.nav.events}
+          </Link>
+          <Link href="/club" className="btn btn-ghost" prefetch>
             {t.home.ctaLoyalty}
           </Link>
         </div>

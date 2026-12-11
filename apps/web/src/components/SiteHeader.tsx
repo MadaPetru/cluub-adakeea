@@ -55,7 +55,7 @@ export function SiteHeader() {
             width={44}
             height={44}
             className="site-header__logo"
-            priority
+            sizes="44px"
           />
           <span className="site-header__name">
             Adakeea

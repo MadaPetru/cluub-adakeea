@@ -1,11 +1,33 @@
+import type { Metadata } from "next";
 import { HomeHero } from "@/components/HomeHero";
 import { HomeHighlights } from "@/components/HomeHighlights";
 import { HomeQrSection } from "@/components/HomeQrSection";
+import { JsonLd } from "@/components/JsonLd";
 import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/db";
 import { menuDetailInclude } from "@/lib/menu-include";
+import {
+  REVALIDATE_PUBLIC,
+  absoluteUrl,
+  eventsJsonLd,
+  restaurantJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo";
+import { SITE_DESCRIPTION_RO, SITE_NAME } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = REVALIDATE_PUBLIC;
+
+export const metadata: Metadata = {
+  title: { absolute: `${SITE_NAME} · Hidișelu de Jos` },
+  description: SITE_DESCRIPTION_RO,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `${SITE_NAME} · Grill & loyalty`,
+    description: SITE_DESCRIPTION_RO,
+    url: absoluteUrl("/"),
+    type: "website",
+  },
+};
 
 export default async function HomePage() {
   const restaurant = await prisma.restaurantSettings.findUnique({ where: { id: 1 } });
@@ -29,36 +51,9 @@ export default async function HomePage() {
     }),
   ]);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Restaurant",
-    name: restaurant?.name || "Adakeea Grill",
-    image: "https://club-adakeea.vercel.app/brand/adakeea-logo.jpg",
-    url: "https://club-adakeea.vercel.app",
-    telephone: restaurant?.phone,
-    email: restaurant?.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: restaurant?.address || "DN76 4",
-      addressLocality: "Hidișelu de Jos",
-      addressRegion: "Bihor",
-      addressCountry: "RO",
-    },
-    geo:
-      restaurant?.mapLat && restaurant?.mapLng
-        ? {
-            "@type": "GeoCoordinates",
-            latitude: restaurant.mapLat,
-            longitude: restaurant.mapLng,
-          }
-        : undefined,
-    servesCuisine: ["Grill", "Romanian"],
-    openingHours: restaurant?.hours,
-  };
-
   return (
     <div className="page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={[restaurantJsonLd(restaurant), websiteJsonLd(), eventsJsonLd(events, restaurant?.address)]} />
       <SiteHeader />
       <main>
         <HomeHero tagline={restaurant?.tagline} />

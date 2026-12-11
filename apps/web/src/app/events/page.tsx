@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
 import { EventsPageContent } from "@/components/EventsPageContent";
+import { JsonLd } from "@/components/JsonLd";
 import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/db";
+import { REVALIDATE_PUBLIC, absoluteUrl, eventsJsonLd } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = REVALIDATE_PUBLIC;
 
 export const metadata: Metadata = {
   title: "Evenimente",
-  description: "Evenimente la Adakeea Grill — meciuri, seri speciale și program.",
+  description:
+    "Evenimente la Adakeea Grill — meciuri, seri speciale și program. Vezi când suntem deschiși pentru eveniment.",
+  alternates: { canonical: "/events" },
+  openGraph: {
+    title: "Evenimente · Adakeea Grill",
+    description: "Meciuri, karaoke și seri speciale la Adakeea Grill, Hidișelu de Jos.",
+    url: absoluteUrl("/events"),
+    type: "website",
+  },
 };
 
 export default async function EventsPage() {
@@ -24,6 +34,7 @@ export default async function EventsPage() {
 
   return (
     <div className="page">
+      <JsonLd data={eventsJsonLd(events, restaurant?.address)} />
       <SiteHeader />
       <main className="section">
         <EventsPageContent events={events} fallbackAddress={restaurant?.address} />

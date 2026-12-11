@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
 import { MenuPageContent } from "@/components/MenuPageContent";
 import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/db";
 import { menuDetailInclude } from "@/lib/menu-include";
+import { REVALIDATE_PUBLIC, absoluteUrl, menuJsonLd } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = REVALIDATE_PUBLIC;
 
 export const metadata: Metadata = {
   title: "Meniul zilei",
-  description: "Meniul zilei la Adakeea Grill — preparate și prețuri actualizate zilnic.",
+  description:
+    "Meniul zilei la Adakeea Grill, Hidișelu de Jos — preparate, feluri și prețuri actualizate zilnic.",
+  alternates: { canonical: "/menu" },
+  openGraph: {
+    title: "Meniul zilei · Adakeea Grill",
+    description: "Preparate și prețuri actualizate zilnic la Adakeea Grill.",
+    url: absoluteUrl("/menu"),
+    type: "website",
+  },
 };
 
 export default async function MenuPage() {
@@ -24,6 +34,7 @@ export default async function MenuPage() {
 
   return (
     <div className="page">
+      <JsonLd data={menuJsonLd(menus)} />
       <SiteHeader />
       <main className="section">
         <MenuPageContent menus={menus} />
