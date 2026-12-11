@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { ensureUserProfile } from "@/lib/profile";
+import { entitlementsForRole, type AppRole, type Entitlement } from "@/lib/rbac/catalog";
 import { prisma } from "./db";
 
-export type AppRole = "USER" | "ADMIN";
+export type { AppRole, Entitlement };
 export type Role = AppRole;
 
 export type SessionUser = {
@@ -10,7 +11,10 @@ export type SessionUser = {
   email: string;
   name: string;
   username: string;
+  /** Assigned role — grants entitlements; do not authorize on this field. */
   role: Role;
+  /** Effective entitlements resolved from role. Authorize against these. */
+  entitlements: Entitlement[];
   points: number;
   image?: string | null;
 };
@@ -30,27 +34,17 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     username: user.user_metadata?.username || null,
   });
 
+  const role = profile.role as Role;
   return {
     id: profile.id,
     email: profile.email,
     name: profile.name,
     username: profile.username ?? "",
-    role: profile.role as Role,
+    role,
+    entitlements: entitlementsForRole(role),
     points: profile.points,
     image: profile.image,
   };
-}
-
-export async function requireRole(roles: Role[]) {
-  const user = await getSessionUser();
-  if (!user || !roles.includes(user.role)) {
-    return null;
-  }
-  return user;
-}
-
-export async function requireAdmin() {
-  return requireRole(["ADMIN"]);
 }
 
 export async function getProfileByUsername(username: string) {

@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
 import { issueGuestQrPayload, QR_TTL_MS } from "@/lib/qr";
-import { getSessionUser } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 export async function GET() {
-  const session = await getSessionUser();
+  const session = await requireEntitlement(ENTITLEMENTS.LOYALTY_CARD);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const user = await prisma.user.findUnique({ where: { id: session.id } });

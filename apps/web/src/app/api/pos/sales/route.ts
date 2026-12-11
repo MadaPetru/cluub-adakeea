@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getPosProvider } from "@/lib/pos";
-import { requireRole } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 import { prisma } from "@/lib/db";
 
 export async function GET() {
-  const staff = await requireRole(["ADMIN"]);
+  const staff = await requireEntitlement(ENTITLEMENTS.POS_OPERATE);
   if (!staff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const provider = getPosProvider();

@@ -3,9 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 export function SiteFooter() {
   const pathname = usePathname();
+  const { t } = useLocale();
   if (pathname.startsWith("/admin")) return null;
 
   return (
@@ -23,34 +26,35 @@ export function SiteFooter() {
             <p className="display" style={{ margin: 0, fontSize: "1.25rem" }}>
               Adakeea Grill
             </p>
-            <p style={{ margin: "0.25rem 0 0", fontSize: "0.875rem", color: "#b7c7b6" }}>
-              Club Adakeea · loialitate & meniul zilei
-            </p>
+            <p style={{ margin: "0.25rem 0 0", fontSize: "0.875rem", color: "#b7c7b6" }}>{t.footer.tagline}</p>
+            <div style={{ marginTop: "0.85rem" }}>
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
 
         <div className="site-footer__cols">
           <div className="site-footer__col">
-            <p className="site-footer__col-title">Explorează</p>
-            <Link href="/menu">Meniu</Link>
-            <Link href="/club">Club</Link>
-            <Link href="/contact">Contact</Link>
+            <p className="site-footer__col-title">{t.footer.explore}</p>
+            <Link href="/menu">{t.nav.menu}</Link>
+            <Link href="/club">{t.nav.loyalty}</Link>
+            <Link href="/contact">{t.nav.contact}</Link>
           </div>
           <div className="site-footer__col">
-            <p className="site-footer__col-title">Legal</p>
-            <Link href="/terms">Termeni</Link>
-            <Link href="/privacy">Confidențialitate</Link>
-            <Link href="/cookies">Cookie-uri</Link>
+            <p className="site-footer__col-title">{t.footer.legal}</p>
+            <Link href="/terms">{t.footer.terms}</Link>
+            <Link href="/privacy">{t.footer.privacy}</Link>
+            <Link href="/cookies">{t.footer.cookies}</Link>
           </div>
           <div className="site-footer__col">
-            <p className="site-footer__col-title">Cont</p>
-            <Link href="/login">Autentificare</Link>
-            <Link href="/register">Înregistrare</Link>
+            <p className="site-footer__col-title">{t.footer.account}</p>
+            <Link href="/login">{t.footer.login}</Link>
+            <Link href="/register">{t.footer.register}</Link>
           </div>
         </div>
       </div>
       <div className="site-footer__copy">
-        © {new Date().getFullYear()} Adakeea Grill. Toate drepturile rezervate.
+        © {new Date().getFullYear()} Adakeea Grill. {t.footer.rights}
       </div>
     </footer>
   );

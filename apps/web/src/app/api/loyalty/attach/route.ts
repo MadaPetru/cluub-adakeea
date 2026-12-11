@@ -4,7 +4,8 @@ import { prisma } from "@/lib/db";
 import { getPosProvider } from "@/lib/pos";
 import { computePointsForAmount, getPointsSettings } from "@/lib/points";
 import { verifyGuestQrPayload } from "@/lib/qr";
-import { requireRole } from "@/lib/session";
+import { ENTITLEMENTS, entitlementsForRole } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 const schema = z.object({
   posExternalId: z.string().min(1),
@@ -12,7 +13,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  const staff = await requireRole(["ADMIN"]);
+  const staff = await requireEntitlement(ENTITLEMENTS.LOYALTY_STAFF);
   if (!staff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const parsed = schema.safeParse(await req.json());
@@ -35,7 +36,11 @@ export async function POST(req: Request) {
   }
 
   const guest = await prisma.user.findUnique({ where: { id: verified.userId } });
-  if (!guest || guest.role !== "USER") {
+  const guestEntitlements = guest ? entitlementsForRole(guest.role) : [];
+  const isGuestCard =
+    guestEntitlements.includes(ENTITLEMENTS.LOYALTY_CARD) &&
+    !guestEntitlements.includes(ENTITLEMENTS.LOYALTY_STAFF);
+  if (!guest || !isGuestCard) {
     return NextResponse.json({ error: "Clientul nu a fost găsit" }, { status: 404 });
   }
 

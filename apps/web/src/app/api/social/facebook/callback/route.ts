@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 import { completeFacebookConnect } from "@/lib/social/facebook";
 import { verifyOAuthState } from "@/lib/social/oauth-state";
 
 export async function GET(req: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.SOCIAL_MANAGE);
   if (!admin) {
     return NextResponse.redirect(new URL("/login?next=/admin/settings", req.url));
   }

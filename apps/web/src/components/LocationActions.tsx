@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 export function LocationActions({
   address,
@@ -11,6 +12,7 @@ export function LocationActions({
   mapLat?: number | null;
   mapLng?: number | null;
 }) {
+  const { t } = useLocale();
   const [copied, setCopied] = useState(false);
   const mapsQuery = encodeURIComponent(address);
   const googleMapsUrl =
@@ -43,7 +45,7 @@ export function LocationActions({
         await navigator.share(shareData);
         return;
       } catch {
-        /* user cancelled or unsupported — fall through to copy */
+        /* cancelled */
       }
     }
     await copyAddress();
@@ -53,7 +55,7 @@ export function LocationActions({
     <div className="location-actions">
       <button type="button" className="btn btn-ghost location-actions__btn" onClick={copyAddress}>
         <CopyIcon />
-        {copied ? "Copiat" : "Copiază adresa"}
+        {copied ? t.contact.copied : t.contact.copyAddress}
       </button>
       <a className="btn btn-accent location-actions__btn" href={googleMapsUrl} target="_blank" rel="noreferrer">
         <PinIcon />
@@ -65,7 +67,7 @@ export function LocationActions({
       </a>
       <button type="button" className="btn btn-ghost location-actions__btn" onClick={shareLocation}>
         <ShareIcon />
-        Share
+        {t.contact.share}
       </button>
     </div>
   );
@@ -83,11 +85,7 @@ function CopyIcon() {
 function PinIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
+      <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" stroke="currentColor" strokeWidth="2" />
       <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="2" />
     </svg>
   );

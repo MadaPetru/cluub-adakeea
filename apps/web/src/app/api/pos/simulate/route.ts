@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPosProvider } from "@/lib/pos";
-import { requireRole } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 const schema = z.object({
   amount: z.number().positive(),
@@ -11,7 +12,7 @@ const schema = z.object({
 
 /** Local/dev only: create a fake closed POS ticket. */
 export async function POST(req: Request) {
-  const staff = await requireRole(["ADMIN"]);
+  const staff = await requireEntitlement(ENTITLEMENTS.POS_OPERATE);
   if (!staff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const provider = getPosProvider();
@@ -27,11 +28,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  const sale = await provider.simulateSale(parsed.data);
-  return NextResponse.json({
-    sale: {
-      ...sale,
-      closedAt: sale.closedAt.toISOString(),
-    },
+  const sale = await provider.simulateSale({
+    amount: parsed.data.amount,
+    paymentMethod: parsed.data.paymentMethod,
+    label: parsed.data.label,
   });
+
+  return NextResponse.json({ sale });
 }

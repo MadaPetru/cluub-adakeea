@@ -1,0 +1,39 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useLocale } from "@/i18n/LocaleProvider";
+
+export function HomeHero({ tagline }: { tagline?: string | null }) {
+  const { t } = useLocale();
+
+  return (
+    <section className="hero fade-up" aria-label="Adakeea Grill">
+      <div className="hero__glow" />
+      <div className="hero__content">
+        <Image
+          src="/brand/adakeea-logo.jpg"
+          alt="Adakeea Grill"
+          width={160}
+          height={160}
+          className="hero__logo fade-up"
+          priority
+        />
+        <h1 className="display hero__title fade-up" style={{ animationDelay: "80ms" }}>
+          Adakeea Grill
+        </h1>
+        <p className="hero__lead fade-up" style={{ animationDelay: "140ms" }}>
+          {tagline ? `${tagline} — ${t.home.lead}` : t.home.lead}
+        </p>
+        <div className="hero__actions fade-up" style={{ animationDelay: "200ms" }}>
+          <Link href="/menu" className="btn btn-accent">
+            {t.home.ctaMenu}
+          </Link>
+          <Link href="/club" className="btn btn-ghost">
+            {t.home.ctaLoyalty}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

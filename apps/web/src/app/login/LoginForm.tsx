@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
+  const { t } = useLocale();
   const router = useRouter();
   const search = useSearchParams();
   const next = search.get("next") || "/club";
@@ -43,7 +45,8 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
     }
 
     const me = await fetch("/api/auth/me").then((r) => r.json());
-    if (me.user?.role === "ADMIN") {
+    const canAdmin = Array.isArray(me.user?.entitlements) && me.user.entitlements.includes("admin.panel");
+    if (canAdmin) {
       router.push(next.startsWith("/admin") ? next : "/admin");
     } else {
       router.push(next);
@@ -88,24 +91,22 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
         </label>
         {error ? <p className="text-sm text-red-700">{error}</p> : null}
         <button className="btn btn-primary w-full" disabled={loading} type="submit">
-          {loading ? "…" : "Intră în cont"}
+          {loading ? "…" : t.auth.submitLogin}
         </button>
       </form>
 
       {googleEnabled ? (
         <button type="button" className="btn btn-ghost w-full" onClick={google}>
-          Continuă cu Google
+          {t.auth.continueGoogle}
         </button>
       ) : (
-        <p className="text-center text-xs text-[var(--ink-soft)]">
-          Activează Google în Supabase Dashboard → Authentication → Providers.
-        </p>
+        <p className="text-center text-xs text-[var(--ink-soft)]">{t.auth.googleHint}</p>
       )}
 
       <p className="text-center text-sm text-[var(--ink-soft)]">
-        Nu ai cont?{" "}
+        {t.auth.noAccount}{" "}
         <Link href="/register" className="font-semibold text-[var(--brand)]">
-          Înregistrează-te
+          {t.auth.registerLink}
         </Link>
       </p>
     </div>

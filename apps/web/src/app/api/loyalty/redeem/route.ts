@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { verifyGuestQrPayload } from "@/lib/qr";
-import { requireRole } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 const schema = z.object({
   rewardId: z.string().min(1),
@@ -11,7 +12,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  const staff = await requireRole(["ADMIN"]);
+  const staff = await requireEntitlement(ENTITLEMENTS.LOYALTY_STAFF);
   if (!staff) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const parsed = schema.safeParse(await req.json());

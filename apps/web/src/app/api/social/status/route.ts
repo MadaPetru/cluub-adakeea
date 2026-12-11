@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 import { isFacebookConfigured } from "@/lib/social/facebook";
 
 export async function GET() {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.SOCIAL_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const connections = await prisma.socialConnection.findMany({

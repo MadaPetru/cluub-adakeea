@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import { prisma } from "./db";
-import type { AppRole } from "./session";
+import type { AppRole } from "@/lib/rbac";
 
 async function uniqueUsername(base: string) {
   const cleaned =

@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/lib/session";
+import { ENTITLEMENTS, entitlementsForRole } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 export async function GET() {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.USERS_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const users = await prisma.user.findMany({
+  const rows = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -21,6 +22,11 @@ export async function GET() {
     },
   });
 
+  const users = rows.map((u) => ({
+    ...u,
+    entitlements: entitlementsForRole(u.role),
+  }));
+
   return NextResponse.json({ users });
 }
 
@@ -30,7 +36,7 @@ const patchSchema = z.object({
 });
 
 export async function PATCH(req: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.USERS_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const parsed = patchSchema.safeParse(await req.json());
@@ -41,17 +47,23 @@ export async function PATCH(req: Request) {
   const target = await prisma.user.findUnique({ where: { id: parsed.data.userId } });
   if (!target) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-  if (target.role === "ADMIN" && parsed.data.role === "USER") {
-    const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
-    if (adminCount <= 1) {
+  const targetHadPanel = entitlementsForRole(target.role).includes(ENTITLEMENTS.ADMIN_PANEL);
+  const nextHasPanel = entitlementsForRole(parsed.data.role).includes(ENTITLEMENTS.ADMIN_PANEL);
+
+  if (targetHadPanel && !nextHasPanel) {
+    const admins = await prisma.user.findMany({ select: { role: true } });
+    const panelHolders = admins.filter((u) =>
+      entitlementsForRole(u.role).includes(ENTITLEMENTS.ADMIN_PANEL),
+    ).length;
+    if (panelHolders <= 1) {
       return NextResponse.json(
-        { error: "Nu poți retrograda ultimul administrator." },
+        { error: "Nu poți retrograda ultimul utilizator cu acces admin." },
         { status: 400 },
       );
     }
   }
 
-  const user = await prisma.user.update({
+  const updated = await prisma.user.update({
     where: { id: target.id },
     data: { role: parsed.data.role },
     select: {
@@ -65,5 +77,7 @@ export async function PATCH(req: Request) {
     },
   });
 
-  return NextResponse.json({ user });
+  return NextResponse.json({
+    user: { ...updated, entitlements: entitlementsForRole(updated.role) },
+  });
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { ensureUserProfile } from "@/lib/profile";
+import { ENTITLEMENTS, entitlementsForRole } from "@/lib/rbac";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -18,7 +19,8 @@ export async function GET(request: Request) {
         image: data.user.user_metadata?.avatar_url || null,
         username: data.user.user_metadata?.username || null,
       });
-      const dest = profile.role === "ADMIN" && next === "/club" ? "/admin" : next;
+      const canAdmin = entitlementsForRole(profile.role).includes(ENTITLEMENTS.ADMIN_PANEL);
+      const dest = canAdmin && next === "/club" ? "/admin" : next;
       return NextResponse.redirect(`${origin}${dest}`);
     }
   }

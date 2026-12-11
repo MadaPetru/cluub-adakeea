@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 const KEY = "adakeea_cookie_consent";
 
 export function CookieBanner() {
+  const { t } = useLocale();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -31,18 +33,18 @@ export function CookieBanner() {
     <div className="cookie-banner">
       <div className="panel cookie-banner__card">
         <p style={{ margin: 0, flex: 1, fontSize: "0.9rem", color: "var(--ink-soft)", lineHeight: 1.5 }}>
-          Folosim cookie-uri necesare pentru autentificare. Detalii în{" "}
+          {t.cookies.text}{" "}
           <Link href="/cookies" style={{ fontWeight: 650, color: "var(--brand)", textDecoration: "underline" }}>
-            Politica de cookie-uri
+            {t.cookies.policy}
           </Link>
           .
         </p>
         <div className="cookie-banner__actions">
           <button type="button" className="btn btn-ghost" style={{ padding: "0.65rem 1rem", fontSize: "0.875rem" }} onClick={() => save("necessary")}>
-            Doar necesare
+            {t.cookies.necessary}
           </button>
           <button type="button" className="btn btn-primary" style={{ padding: "0.65rem 1rem", fontSize: "0.875rem" }} onClick={() => save("all")}>
-            Accept toate
+            {t.cookies.acceptAll}
           </button>
         </div>
       </div>

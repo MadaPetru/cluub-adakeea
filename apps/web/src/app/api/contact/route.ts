@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 const postSchema = z.object({
   name: z.string().min(1).max(80),
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.MESSAGES_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const messages = await prisma.contactMessage.findMany({
@@ -31,7 +32,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.MESSAGES_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = z.object({ id: z.string(), read: z.boolean() }).safeParse(await req.json());

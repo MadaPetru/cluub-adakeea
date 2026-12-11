@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 import { postMenuToFacebook } from "@/lib/social/facebook";
 
 export async function GET(req: Request) {
@@ -57,7 +58,7 @@ const postSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.MENU_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const parsed = postSchema.safeParse(await req.json());

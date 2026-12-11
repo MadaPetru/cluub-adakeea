@@ -26,11 +26,13 @@ npm run db:seed -w @club-adakeea/web
 npm run dev
 ```
 
-Creează-ți cont din /register. Pentru rol ADMIN, în Supabase SQL:
+Creează-ți cont din /register. Accesul e pe **entitlements** (legate de roluri). Pentru ADMIN:
 
 ```sql
 UPDATE "User" SET role = 'ADMIN' WHERE email = 'EMAILUL_TAU';
 ```
+
+Rolul `ADMIN` acordă entitlements (`admin.panel`, `menu.manage`, …); `USER` doar `loyalty.card`. Codul verifică entitlements, nu rolul.
 
 ## Google OAuth (Supabase)
 

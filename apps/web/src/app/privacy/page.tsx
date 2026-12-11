@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <h2 className="display text-xl text-[var(--ink)]">De ce</h2>
       <p>
         Pentru a opera Club Adakeea, a publica meniul, a răspunde la mesaje și a securiza
-        accesul pe roluri (USER / ADMIN).
+        accesul prin entitlements legate de roluri.
       </p>
       <h2 className="display text-xl text-[var(--ink)]">Păstrare & drepturi</h2>
       <p>

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 export async function GET() {
   const settings = await prisma.restaurantSettings.findUnique({ where: { id: 1 } });
@@ -24,7 +25,7 @@ const patchSchema = z.object({
 });
 
 export async function PATCH(req: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.SETTINGS_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const parsed = patchSchema.safeParse(await req.json());

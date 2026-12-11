@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/lib/session";
+import { ENTITLEMENTS } from "@/lib/rbac";
+import { requireEntitlement } from "@/lib/rbac/access";
 
 export async function GET() {
-  const admin = await requireAdmin();
+  const admin = await requireEntitlement(ENTITLEMENTS.STATS_VIEW);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const weekAgo = new Date();

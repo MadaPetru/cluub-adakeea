@@ -3,23 +3,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLocale } from "@/i18n/LocaleProvider";
+import { ENTITLEMENTS } from "@/lib/rbac";
 import { createClient } from "@/lib/supabase/client";
-
-const links = [
-  { href: "/menu", label: "Meniu" },
-  { href: "/contact", label: "Contact" },
-];
 
 type Me = {
   username: string;
   name: string;
   role: string;
+  entitlements: string[];
 } | null;
 
 export function SiteHeader() {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<Me>(null);
   const [loaded, setLoaded] = useState(false);
+
+  const links = [
+    { href: "/menu", label: t.nav.menu },
+    { href: "/contact", label: t.nav.contact },
+  ];
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -31,7 +36,7 @@ export function SiteHeader() {
       .catch(() => setLoaded(true));
   }, []);
 
-  const isAdmin = user?.role === "ADMIN";
+  const canAdmin = !!user?.entitlements?.includes(ENTITLEMENTS.ADMIN_PANEL);
 
   async function logout() {
     const supabase = createClient();
@@ -63,31 +68,38 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          {isAdmin ? <Link href="/admin">Admin</Link> : null}
-          <Link href="/club" className="btn btn-accent" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
-            Club
-          </Link>
-          {loaded && user ? (
-            <button type="button" className="btn btn-ghost" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }} onClick={logout}>
-              Ieși
-            </button>
-          ) : loaded ? (
-            <Link href="/login" className="btn btn-ghost" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
-              Intră
-            </Link>
-          ) : null}
+          {canAdmin ? <Link href="/admin">{t.nav.admin}</Link> : null}
         </nav>
 
-        <button
-          type="button"
-          className="btn btn-ghost site-header__toggle"
-          style={{ padding: "0.55rem 0.9rem", fontSize: "0.875rem" }}
-          aria-expanded={open}
-          aria-label="Deschide meniul"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? "Închide" : "Meniu"}
-        </button>
+        <div className="site-header__end">
+          <div className="site-header__lang">
+            <LanguageSwitcher compact />
+          </div>
+          <div className="site-header__actions">
+            <Link href="/club" className="btn btn-accent" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
+              {t.nav.loyalty}
+            </Link>
+            {loaded && user ? (
+              <button type="button" className="btn btn-ghost" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }} onClick={logout}>
+                {t.nav.logout}
+              </button>
+            ) : loaded ? (
+              <Link href="/login" className="btn btn-ghost" style={{ padding: "0.55rem 1rem", fontSize: "0.875rem" }}>
+                {t.nav.login}
+              </Link>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="btn btn-ghost site-header__toggle"
+            style={{ padding: "0.55rem 0.9rem", fontSize: "0.875rem" }}
+            aria-expanded={open}
+            aria-label={t.nav.openMenu}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? t.nav.closeMenu : t.nav.menuToggle}
+          </button>
+        </div>
       </div>
 
       {open ? (
@@ -97,21 +109,21 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          {isAdmin ? (
+          {canAdmin ? (
             <Link href="/admin" onClick={() => setOpen(false)}>
-              Admin
+              {t.nav.admin}
             </Link>
           ) : null}
           <Link href="/club" className="btn btn-accent" style={{ textAlign: "center", marginTop: "0.35rem" }} onClick={() => setOpen(false)}>
-            Club Adakeea
+            {t.nav.loyaltyFull}
           </Link>
           {user ? (
             <button type="button" className="btn btn-ghost" style={{ width: "100%", marginTop: "0.25rem" }} onClick={logout}>
-              Ieși ({user.username || user.name})
+              {t.nav.logout} ({user.username || user.name})
             </button>
           ) : (
             <Link href="/login" className="btn btn-ghost" style={{ textAlign: "center", marginTop: "0.25rem" }} onClick={() => setOpen(false)}>
-              Intră / Înregistrează-te
+              {t.nav.loginRegister}
             </Link>
           )}
         </div>

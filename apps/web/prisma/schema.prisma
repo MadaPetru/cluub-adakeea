@@ -15,7 +15,7 @@ model User {
   email           String    @unique
   name            String    @default("")
   image           String?
-  /// USER | ADMIN
+  /// Assigned role (USER | ADMIN). Access is via entitlements granted by the role.
   role            String    @default("USER")
   qrSecret        String    @default("")
   points          Int       @default(0)
