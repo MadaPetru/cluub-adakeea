@@ -17,20 +17,22 @@ export function FeaturesProvider({
   initialLoyaltyQr?: boolean;
 }) {
   const [loyaltyQr, setLoyaltyQr] = useState(initialLoyaltyQr);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     fetch("/api/features")
       .then((r) => r.json())
       .then((d) => {
-        setLoyaltyQr(!!d.loyaltyQr);
-        setLoaded(true);
+        if (!cancelled) setLoyaltyQr(!!d.loyaltyQr);
       })
       .catch(() => {
-        setLoyaltyQr(false);
-        setLoaded(true);
+        if (!cancelled) setLoyaltyQr(initialLoyaltyQr);
       });
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [initialLoyaltyQr]);
 
   return (
     <FeaturesContext.Provider value={{ loyaltyQr, loaded }}>{children}</FeaturesContext.Provider>

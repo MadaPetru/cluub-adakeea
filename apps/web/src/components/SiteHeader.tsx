@@ -1,14 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useFeatures } from "@/components/FeaturesProvider";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { ENTITLEMENTS } from "@/lib/rbac";
-import { createClient } from "@/lib/supabase/client";
-
 type Me = {
   username: string;
   name: string;
@@ -42,6 +39,7 @@ export function SiteHeader() {
   const canAdmin = !!user?.entitlements?.includes(ENTITLEMENTS.ADMIN_PANEL);
 
   async function logout() {
+    const { createClient } = await import("@/lib/supabase/client");
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/";
@@ -51,13 +49,14 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="site-header__inner">
         <Link href="/" className="site-header__brand" onClick={() => setOpen(false)}>
-          <Image
-            src="/brand/adakeea-logo.jpg"
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/icon-192.png"
             alt="Adakeea Grill"
             width={44}
             height={44}
             className="site-header__logo"
-            sizes="44px"
+            decoding="async"
           />
           <span className="site-header__name">
             Adakeea
@@ -99,7 +98,7 @@ export function SiteHeader() {
             className="btn btn-ghost site-header__toggle"
             style={{ padding: "0.55rem 0.9rem", fontSize: "0.875rem" }}
             aria-expanded={open}
-            aria-label={t.nav.openMenu}
+            aria-controls="site-header-drawer"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? t.nav.closeMenu : t.nav.menuToggle}
@@ -108,7 +107,7 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div className="panel site-header__drawer">
+        <div id="site-header-drawer" className="panel site-header__drawer">
           {links.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
               {l.label}

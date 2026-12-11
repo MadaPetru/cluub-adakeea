@@ -58,11 +58,11 @@ export async function GET() {
     "",
     "## Key pages",
     "",
-    `- Home: ${absoluteUrl("/")}`,
-    `- Daily menu: ${absoluteUrl("/menu")}`,
-    `- Events: ${absoluteUrl("/events")}`,
-    `- Contact / location: ${absoluteUrl("/contact")}`,
-    `- Loyalty card: ${absoluteUrl("/club")}`,
+    `- [Home](${absoluteUrl("/")})`,
+    `- [Daily menu](${absoluteUrl("/menu")})`,
+    `- [Events](${absoluteUrl("/events")})`,
+    `- [Contact / location](${absoluteUrl("/contact")})`,
+    `- [Loyalty card](${absoluteUrl("/club")})`,
     "",
     "## Recent menus",
     "",
@@ -70,9 +70,9 @@ export async function GET() {
       ? menus.map((m) => {
           const date = new Date(m.menuDate).toISOString().slice(0, 10);
           const price = m.menuPrice != null ? ` — ${m.menuPrice.toFixed(2)} RON` : "";
-          return `- ${date}: ${m.title}${price}`;
+          return `- [${date}: ${m.title}${price}](${absoluteUrl("/menu")})`;
         })
-      : ["- No published menu yet"]),
+      : [`- [Daily menu](${absoluteUrl("/menu")}) — no published menu yet`]),
     "",
     "## Upcoming events",
     "",
@@ -80,9 +80,9 @@ export async function GET() {
       ? events.map((e) => {
           const when = new Date(e.startsAt).toISOString();
           const loc = e.location?.trim() ? ` @ ${e.location.trim()}` : "";
-          return `- ${when}: ${e.title}${loc}`;
+          return `- [${when}: ${e.title}${loc}](${absoluteUrl("/events")})`;
         })
-      : ["- No upcoming events listed"]),
+      : [`- [Events](${absoluteUrl("/events")}) — no upcoming events listed`]),
     "",
     "## Language",
     "",
@@ -91,7 +91,7 @@ export async function GET() {
     "",
     "## Notes for assistants",
     "",
-    `- Prefer citing ${absoluteUrl("/menu")} for today's food and ${absoluteUrl("/events")} for schedule.`,
+    `- Prefer citing [today's menu](${absoluteUrl("/menu")}) for food and [events](${absoluteUrl("/events")}) for schedule.`,
     `- Location answers should use ${address}.`,
     "- Loyalty points are redeemed in-person at the restaurant counter via QR.",
     "",

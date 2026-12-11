@@ -163,16 +163,23 @@ export function MenuCarousel({
 
       {menus.length > 1 ? (
         <div className="menu-carousel__dots" role="tablist" aria-label={t.menu.title}>
-          {menus.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              className={`menu-carousel__dot${i === index ? " is-active" : ""}`}
-              onClick={() => go(i)}
-            />
-          ))}
+          {menus.map((menu, i) => {
+            const label =
+              locale === "en"
+                ? `Show menu ${i + 1} of ${menus.length}: ${menu.title}`
+                : `Arată meniul ${i + 1} din ${menus.length}: ${menu.title}`;
+            return (
+              <button
+                key={menu.id || i}
+                type="button"
+                role="tab"
+                aria-label={label}
+                aria-selected={i === index}
+                className={`menu-carousel__dot${i === index ? " is-active" : ""}`}
+                onClick={() => go(i)}
+              />
+            );
+          })}
         </div>
       ) : null}
 

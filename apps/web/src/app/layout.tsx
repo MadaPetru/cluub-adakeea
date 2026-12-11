@@ -3,21 +3,26 @@ import { Fraunces, Manrope } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
 import { Providers } from "@/components/Providers";
 import { SiteFooter } from "@/components/SiteFooter";
+import { isLoyaltyQrEnabled } from "@/lib/features";
 import { SITE_DESCRIPTION_RO, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-fraunces",
-  display: "swap",
-  preload: true,
+  display: "optional",
+  preload: false,
+  weight: ["600", "700"],
+  adjustFontFallback: true,
 });
 
 const manrope = Manrope({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-manrope",
-  display: "swap",
-  preload: true,
+  display: "optional",
+  preload: false,
+  weight: ["500", "600", "700"],
+  adjustFontFallback: true,
 });
 
 export const viewport: Viewport = {
@@ -112,11 +117,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const loyaltyQr = await isLoyaltyQrEnabled();
+
   return (
     <html lang="ro" data-scroll-behavior="smooth">
       <body className={`${fraunces.variable} ${manrope.variable} antialiased`}>
-        <Providers>
+        <Providers initialLoyaltyQr={loyaltyQr}>
           <div className="shell">
             {children}
             <SiteFooter />

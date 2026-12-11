@@ -1,8 +1,6 @@
-"use client";
-
 import { EventsList, type PublicEvent } from "@/components/EventsList";
 import { MenuCarousel, type CarouselMenu } from "@/components/MenuCarousel";
-import { useLocale } from "@/i18n/LocaleProvider";
+import { getDictionary } from "@/i18n/dictionaries";
 
 export function HomeHighlights({
   menus,
@@ -13,7 +11,7 @@ export function HomeHighlights({
   events: PublicEvent[];
   fallbackAddress?: string | null;
 }) {
-  const { t } = useLocale();
+  const t = getDictionary("ro");
 
   return (
     <>

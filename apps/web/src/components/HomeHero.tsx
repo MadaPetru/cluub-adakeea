@@ -1,47 +1,34 @@
-"use client";
+import { HomeHeroActions } from "@/components/HomeHeroActions";
+import { getDictionary } from "@/i18n/dictionaries";
 
-import Image from "next/image";
-import Link from "next/link";
-import { useFeatures } from "@/components/FeaturesProvider";
-import { useLocale } from "@/i18n/LocaleProvider";
-
-export function HomeHero({ tagline }: { tagline?: string | null }) {
-  const { t } = useLocale();
-  const { loyaltyQr } = useFeatures();
+export function HomeHero({
+  tagline,
+  loyaltyQr,
+}: {
+  tagline?: string | null;
+  loyaltyQr: boolean;
+}) {
+  const t = getDictionary("ro");
+  const lead = tagline ? `${tagline} — ${t.home.lead}` : t.home.lead;
 
   return (
-    <section className="hero fade-up" aria-label="Adakeea Grill">
-      <div className="hero__glow" />
+    <section className="hero" aria-label="Adakeea Grill">
+      <div className="hero__glow" aria-hidden="true" />
       <div className="hero__content">
-        <Image
-          src="/brand/adakeea-logo.jpg"
-          alt="Adakeea Grill logo"
-          width={160}
-          height={160}
-          className="hero__logo fade-up"
-          priority
-          sizes="160px"
-          quality={85}
+        {/* Static PNG avoids /_next/image optimizer delay on LCP */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/icon-192.png"
+          alt=""
+          width={96}
+          height={96}
+          className="hero__logo"
+          decoding="async"
+          aria-hidden="true"
         />
-        <h1 className="display hero__title fade-up" style={{ animationDelay: "80ms" }}>
-          Adakeea Grill
-        </h1>
-        <p className="hero__lead fade-up" style={{ animationDelay: "140ms" }}>
-          {tagline ? `${tagline} — ${t.home.lead}` : t.home.lead}
-        </p>
-        <div className="hero__actions fade-up" style={{ animationDelay: "200ms" }}>
-          <Link href="/menu" className="btn btn-accent" prefetch>
-            {t.home.ctaMenu}
-          </Link>
-          <Link href="/events" className="btn btn-ghost" prefetch>
-            {t.nav.events}
-          </Link>
-          {loyaltyQr ? (
-            <Link href="/club" className="btn btn-ghost" prefetch>
-              {t.home.ctaLoyalty}
-            </Link>
-          ) : null}
-        </div>
+        <h1 className="display hero__title">Adakeea Grill</h1>
+        <p className="hero__lead">{lead}</p>
+        <HomeHeroActions loyaltyQr={loyaltyQr} />
       </div>
     </section>
   );

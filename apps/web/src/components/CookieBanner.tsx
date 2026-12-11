@@ -4,23 +4,28 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/i18n/LocaleProvider";
 
-const KEY = "adakeea_cookie_consent";
+export const COOKIE_CONSENT_KEY = "adakeea_cookie_consent";
 
 export function CookieBanner() {
   const { t } = useLocale();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    try {
-      if (!localStorage.getItem(KEY)) setVisible(true);
-    } catch {
-      setVisible(true);
-    }
+    // Defer until after first paint so the banner cannot become LCP.
+    const show = () => {
+      try {
+        if (!localStorage.getItem(COOKIE_CONSENT_KEY)) setVisible(true);
+      } catch {
+        setVisible(true);
+      }
+    };
+    const timer = window.setTimeout(show, 2500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function save(value: "necessary" | "all") {
     try {
-      localStorage.setItem(KEY, value);
+      localStorage.setItem(COOKIE_CONSENT_KEY, value);
     } catch {
       /* ignore */
     }
@@ -30,20 +35,20 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="cookie-banner">
+    <div className="cookie-banner" role="dialog" aria-label={t.cookies.policy}>
       <div className="panel cookie-banner__card">
-        <p style={{ margin: 0, flex: 1, fontSize: "0.9rem", color: "var(--ink-soft)", lineHeight: 1.5 }}>
+        <p className="cookie-banner__text">
           {t.cookies.text}{" "}
-          <Link href="/cookies" style={{ fontWeight: 650, color: "var(--brand)", textDecoration: "underline" }}>
+          <Link href="/cookies" className="cookie-banner__link">
             {t.cookies.policy}
           </Link>
           .
         </p>
         <div className="cookie-banner__actions">
-          <button type="button" className="btn btn-ghost" style={{ padding: "0.65rem 1rem", fontSize: "0.875rem" }} onClick={() => save("necessary")}>
+          <button type="button" className="btn btn-ghost cookie-banner__btn" onClick={() => save("necessary")}>
             {t.cookies.necessary}
           </button>
-          <button type="button" className="btn btn-primary" style={{ padding: "0.65rem 1rem", fontSize: "0.875rem" }} onClick={() => save("all")}>
+          <button type="button" className="btn btn-primary cookie-banner__btn" onClick={() => save("all")}>
             {t.cookies.acceptAll}
           </button>
         </div>

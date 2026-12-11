@@ -3,10 +3,16 @@
 import { FeaturesProvider } from "@/components/FeaturesProvider";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  initialLoyaltyQr = false,
+}: {
+  children: React.ReactNode;
+  initialLoyaltyQr?: boolean;
+}) {
   return (
     <LocaleProvider>
-      <FeaturesProvider>{children}</FeaturesProvider>
+      <FeaturesProvider initialLoyaltyQr={initialLoyaltyQr}>{children}</FeaturesProvider>
     </LocaleProvider>
   );
 }

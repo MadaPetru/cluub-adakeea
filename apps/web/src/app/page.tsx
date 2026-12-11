@@ -39,7 +39,7 @@ export default async function HomePage() {
       where: { published: true },
       orderBy: [{ menuDate: "desc" }, { createdAt: "desc" }],
       include: menuDetailInclude,
-      take,
+      take: Math.min(take, 5),
     }),
     prisma.event.findMany({
       where: {
@@ -52,13 +52,31 @@ export default async function HomePage() {
     isLoyaltyQrEnabled(),
   ]);
 
+  const carouselMenus = menus.map((menu) => ({
+    id: menu.id,
+    title: menu.title,
+    body: menu.body,
+    menuPrice: menu.menuPrice,
+    menuDate: menu.menuDate,
+    courses: menu.courses.map((course) => ({
+      id: course.id,
+      title: course.title,
+      items: course.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        price: item.price,
+      })),
+    })),
+  }));
+
   return (
     <div className="page">
       <JsonLd data={[restaurantJsonLd(restaurant), websiteJsonLd(), eventsJsonLd(events, restaurant?.address)]} />
       <SiteHeader />
       <main>
-        <HomeHero tagline={restaurant?.tagline} />
-        <HomeHighlights menus={menus} events={events} fallbackAddress={restaurant?.address} />
+        <HomeHero tagline={restaurant?.tagline} loyaltyQr={loyaltyQr} />
+        <HomeHighlights menus={carouselMenus} events={events} fallbackAddress={restaurant?.address} />
         {loyaltyQr ? <HomeQrSection /> : null}
       </main>
     </div>
