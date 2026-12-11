@@ -45,4 +45,14 @@ Configure in Google Cloud Console + Vercel env:
 
 ## Deploy
 
-Push to git → Vercel preview/production. Build runs `prisma db push` then `next build`.
+- **Production:** https://club-adakeea.vercel.app  
+- **Repo (Cursor Origin):** https://cursor.com/codebase/mada-petru/club-adakeea  
+- **Vercel project:** https://vercel.com/madapetrus-projects/club-adakeea  
+- **DB:** Neon (`club-adakeea-db`) on Vercel Marketplace (production / preview / development)
+
+```bash
+npx vercel          # preview
+npx vercel --prod   # production
+```
+
+Build runs `prisma generate && prisma db push && next build`.
