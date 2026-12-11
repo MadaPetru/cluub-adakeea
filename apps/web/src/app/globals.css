@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #e8eee4;
+  --bg-deep: #d2dbc9;
+  --ink: #12241c;
+  --ink-soft: #3a4f45;
+  --brand: #143528;
+  --brand-2: #1a2e1a;
+  --accent: #a2d94c;
+  --accent-ink: #1a2a10;
+  --flame: #f57c00;
+  --panel: rgba(255, 255, 255, 0.78);
+  --line: rgba(20, 53, 40, 0.12);
+  --glow: rgba(162, 217, 76, 0.32);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 520px at 8% -8%, var(--glow), transparent 55%),
+    radial-gradient(800px 480px at 92% 0%, rgba(245, 124, 0, 0.08), transparent 45%),
+    radial-gradient(900px 500px at 70% 100%, rgba(20, 53, 40, 0.1), transparent 50%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.35rem;
+  font-weight: 650;
+  border: 1px solid transparent;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #f4f7f0;
+  box-shadow: 0 10px 30px rgba(20, 53, 40, 0.22);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-flame {
+  background: linear-gradient(135deg, var(--flame), #ff9800);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+}
+
+.input:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.fade-up {
+  animation: fadeUp 0.7s ease both;
+}
+
+.hero-glow {
+  animation: heroGlow 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroGlow {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.08);
+  }
+}
+
+.pulse-soft {
+  animation: pulseSoft 2.4s ease-in-out infinite;
+}
+
+@keyframes pulseSoft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(162, 217, 76, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(162, 217, 76, 0);
+  }
+}

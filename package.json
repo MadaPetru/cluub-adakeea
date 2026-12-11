@@ -1,0 +1,25 @@
+{
+  "name": "club-adakeea",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @club-adakeea/web",
+    "dev:web": "npm run dev -w @club-adakeea/web",
+    "dev:mobile": "npm run start -w @club-adakeea/mobile",
+    "build": "npm run build -w @club-adakeea/web",
+    "db:push": "npm run db:push -w @club-adakeea/web",
+    "db:seed": "npm run db:seed -w @club-adakeea/web"
+  },
+  "dependencies": {
+    "date-fns": "^4.4.0",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.23.15"
+  }
+}
