@@ -3,9 +3,9 @@ import { ContactPageContent } from "@/components/ContactPageContent";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/db";
-import { REVALIDATE_PUBLIC, absoluteUrl, restaurantJsonLd } from "@/lib/seo";
+import { absoluteUrl, restaurantJsonLd } from "@/lib/seo";
 
-export const revalidate = REVALIDATE_PUBLIC;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Contact",

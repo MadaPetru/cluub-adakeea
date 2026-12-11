@@ -4,9 +4,9 @@ import { MenuPageContent } from "@/components/MenuPageContent";
 import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/db";
 import { menuDetailInclude } from "@/lib/menu-include";
-import { REVALIDATE_PUBLIC, absoluteUrl, menuJsonLd } from "@/lib/seo";
+import { absoluteUrl, menuJsonLd } from "@/lib/seo";
 
-export const revalidate = REVALIDATE_PUBLIC;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Meniul zilei",

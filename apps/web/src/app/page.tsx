@@ -7,7 +7,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/db";
 import { menuDetailInclude } from "@/lib/menu-include";
 import {
-  REVALIDATE_PUBLIC,
   absoluteUrl,
   eventsJsonLd,
   restaurantJsonLd,
@@ -16,7 +15,7 @@ import {
 import { isLoyaltyQrEnabled } from "@/lib/features";
 import { SITE_DESCRIPTION_RO, SITE_NAME } from "@/lib/site";
 
-export const revalidate = REVALIDATE_PUBLIC;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME} · Hidișelu de Jos` },

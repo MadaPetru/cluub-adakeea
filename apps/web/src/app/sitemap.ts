@@ -2,9 +2,8 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { isLoyaltyQrEnabled } from "@/lib/features";
 import { SITE_URL } from "@/lib/site";
-import { REVALIDATE_PUBLIC } from "@/lib/seo";
 
-export const revalidate = REVALIDATE_PUBLIC;
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

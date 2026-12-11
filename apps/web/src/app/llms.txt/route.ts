@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/db";
 import { SITE_DESCRIPTION_EN, SITE_DESCRIPTION_RO, SITE_NAME, SITE_URL } from "@/lib/site";
-import { REVALIDATE_PUBLIC, absoluteUrl } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/seo";
 
-export const revalidate = REVALIDATE_PUBLIC;
+export const revalidate = 60;
 
 export async function GET() {
   const restaurant = await prisma.restaurantSettings.findUnique({ where: { id: 1 } });
@@ -100,7 +100,7 @@ export async function GET() {
   return new Response(lines.join("\n"), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": `public, s-maxage=${REVALIDATE_PUBLIC}, stale-while-revalidate=300`,
+      "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
     },
   });
 }
