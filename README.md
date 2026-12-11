@@ -43,6 +43,15 @@ Configure in Google Cloud Console + Vercel env:
 - `AUTH_GOOGLE_SECRET`
 - Redirect: `https://<your-domain>/api/auth/callback/google`
 
+## Facebook (postare meniu)
+
+1. Creează o app în [Meta for Developers](https://developers.facebook.com/) cu produsul **Facebook Login**.
+2. Adaugă pe Vercel: `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`.
+3. Valid OAuth Redirect URI: `https://club-adakeea.vercel.app/api/social/facebook/callback`
+4. Permisiuni: `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`
+5. Admin → Setări → **Conectează Facebook** (Page-ul restaurantului)
+6. La publicarea meniului, bifează **Facebook**
+
 ## Deploy
 
 - **Production:** https://club-adakeea.vercel.app  

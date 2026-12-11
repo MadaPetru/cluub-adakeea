@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
+import { postMenuToFacebook } from "@/lib/social/facebook";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -48,6 +49,11 @@ const postSchema = z.object({
   imageUrl: z.string().optional(),
   menuDate: z.string().datetime().optional(),
   items: z.array(itemSchema).min(1),
+  share: z
+    .object({
+      facebook: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export async function POST(req: Request) {
@@ -80,5 +86,10 @@ export async function POST(req: Request) {
     include: { items: { orderBy: { sortOrder: "asc" } } },
   });
 
-  return NextResponse.json({ menu, push: { status: "stubbed" } });
+  const social: Record<string, unknown> = {};
+  if (parsed.data.share?.facebook) {
+    social.facebook = await postMenuToFacebook(menu);
+  }
+
+  return NextResponse.json({ menu, social });
 }

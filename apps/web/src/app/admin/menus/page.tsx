@@ -14,6 +14,14 @@ type MenuRow = {
 
 const emptyItem = (): MenuItemDraft => ({ name: "", description: "", price: "" });
 
+type SocialStatus = {
+  facebook: {
+    configured: boolean;
+    connected: boolean;
+    connection: { pageName: string } | null;
+  };
+};
+
 export default function AdminMenusPage() {
   const [title, setTitle] = useState("Meniul zilei");
   const [body, setBody] = useState("");
@@ -22,6 +30,8 @@ export default function AdminMenusPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<MenuRow | null>(null);
+  const [shareFacebook, setShareFacebook] = useState(false);
+  const [social, setSocial] = useState<SocialStatus | null>(null);
 
   const loadHistory = useCallback(async () => {
     const res = await fetch("/api/menu?history=1").then((r) => r.json());
@@ -30,6 +40,13 @@ export default function AdminMenusPage() {
 
   useEffect(() => {
     loadHistory();
+    fetch("/api/social/status")
+      .then((r) => r.json())
+      .then((d) => {
+        setSocial(d.providers ?? null);
+        if (d.providers?.facebook?.connected) setShareFacebook(true);
+      })
+      .catch(() => null);
   }, [loadHistory]);
 
   function updateItem(index: number, patch: Partial<MenuItemDraft>) {
@@ -57,14 +74,26 @@ export default function AdminMenusPage() {
     const res = await fetch("/api/menu", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, body, items: payloadItems }),
+      body: JSON.stringify({
+        title,
+        body,
+        items: payloadItems,
+        share: { facebook: shareFacebook },
+      }),
     });
     const data = await res.json();
     if (!res.ok) {
       setError(data.error || "Publicare eșuată");
       return;
     }
-    setMessage("Meniul a fost publicat.");
+    let msg = "Meniul a fost publicat.";
+    const fb = data.social?.facebook;
+    if (shareFacebook && fb) {
+      if (fb.ok) msg += ` Postat pe Facebook (${fb.pageName}).`;
+      else if (fb.status === "skipped") msg += ` Facebook: ${fb.detail}`;
+      else msg += ` Facebook eșuat: ${fb.detail}`;
+    }
+    setMessage(msg);
     setItems([emptyItem(), emptyItem()]);
     loadHistory();
   }
@@ -149,6 +178,33 @@ export default function AdminMenusPage() {
               </div>
             ))}
           </div>
+
+          <fieldset className="rounded-xl border border-white/10 p-4">
+            <legend className="px-1 text-sm font-semibold text-[#b7c7b6]">Postează și pe</legend>
+            <label className="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={shareFacebook}
+                disabled={!social?.facebook?.connected}
+                onChange={(e) => setShareFacebook(e.target.checked)}
+              />
+              <span>
+                <span className="font-semibold">Facebook</span>
+                {social?.facebook?.connected ? (
+                  <span className="block text-[#9aaf99]">
+                    Page: {social.facebook.connection?.pageName}
+                  </span>
+                ) : (
+                  <span className="block text-[#9aaf99]">
+                    {social?.facebook?.configured === false
+                      ? "Configurează FACEBOOK_APP_ID / SECRET pe Vercel."
+                      : "Conectează Page-ul din Admin → Setări."}
+                  </span>
+                )}
+              </span>
+            </label>
+          </fieldset>
 
           <button className="btn btn-accent" type="submit">
             Publică meniul

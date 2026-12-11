@@ -148,3 +148,29 @@ model ContactMessage {
   createdAt DateTime  @default(now())
   readAt    DateTime?
 }
+
+/// Connected social pages/channels for menu sharing (e.g. Facebook Page)
+model SocialConnection {
+  id           String    @id @default(cuid())
+  /// facebook | instagram | ...
+  provider     String
+  pageId       String
+  pageName     String
+  accessToken  String
+  tokenExpires DateTime?
+  meta         String    @default("{}")
+  connectedAt  DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([provider])
+}
+
+model SocialShareLog {
+  id         String   @id @default(cuid())
+  provider   String
+  menuId     String?
+  externalId String?
+  status     String
+  detail     String   @default("")
+  createdAt  DateTime @default(now())
+}
