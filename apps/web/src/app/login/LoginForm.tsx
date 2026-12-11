@@ -102,29 +102,6 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="btn btn-ghost text-xs"
-          onClick={() => {
-            setUsername("alex");
-            setPassword("adakeea123");
-          }}
-        >
-          Demo user
-        </button>
-        <button
-          type="button"
-          className="btn btn-ghost text-xs"
-          onClick={() => {
-            setUsername("admin");
-            setPassword("adakeea123");
-          }}
-        >
-          Demo admin
-        </button>
-      </div>
-
       <p className="text-center text-sm text-[var(--ink-soft)]">
         Nu ai cont?{" "}
         <Link href="/register" className="font-semibold text-[var(--brand)]">

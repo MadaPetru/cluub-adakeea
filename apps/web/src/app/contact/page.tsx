@@ -1,11 +1,14 @@
 import { ContactForm } from "@/components/ContactForm";
+import { LocationActions } from "@/components/LocationActions";
 import { SiteHeader } from "@/components/SiteHeader";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
   const restaurant = await prisma.restaurantSettings.findUnique({ where: { id: 1 } });
+  const address = restaurant?.address || "DN76 4, Hidișelu de Jos, Bihor";
 
   return (
     <div className="page">
@@ -26,12 +29,14 @@ export default async function ContactPage() {
           >
             <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
               <div className="panel" style={{ borderRadius: "var(--radius-lg)", padding: "1.5rem", lineHeight: 1.6, color: "var(--ink-soft)" }}>
-                <p style={{ margin: "0 0 1rem" }}>
+                <p style={{ margin: "0 0 0.35rem" }}>
                   <strong style={{ color: "var(--ink)" }}>Adresă</strong>
                   <br />
-                  {restaurant?.address}
+                  {address}
                 </p>
-                <p style={{ margin: "0 0 1rem" }}>
+                <LocationActions address={address} mapLat={restaurant?.mapLat} mapLng={restaurant?.mapLng} />
+
+                <p style={{ margin: "1.35rem 0 1rem" }}>
                   <strong style={{ color: "var(--ink)" }}>Program</strong>
                   <br />
                   {restaurant?.hours}
@@ -43,18 +48,10 @@ export default async function ContactPage() {
                     {restaurant?.phone}
                   </a>
                 </p>
-                <p style={{ margin: "0 0 1rem" }}>
-                  <strong style={{ color: "var(--ink)" }}>WhatsApp</strong>
-                  <br />
-                  <a
-                    href={`https://wa.me/${restaurant?.whatsapp?.replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ textDecoration: "underline" }}
-                  >
-                    Scrie-ne pe WhatsApp
-                  </a>
-                </p>
+                <div style={{ margin: "0 0 1rem" }}>
+                  <strong style={{ color: "var(--ink)", display: "block", marginBottom: "0.35rem" }}>WhatsApp</strong>
+                  {restaurant?.whatsapp ? <WhatsAppLink phone={restaurant.whatsapp} /> : null}
+                </div>
                 <p style={{ margin: 0 }}>
                   <strong style={{ color: "var(--ink)" }}>Email</strong>
                   <br />
@@ -75,7 +72,19 @@ export default async function ContactPage() {
                   loading="lazy"
                 />
               </div>
-              {restaurant?.mapLat && restaurant?.mapLng ? (
+              <a
+                className="btn btn-accent"
+                href={
+                  restaurant?.mapLat != null && restaurant?.mapLng != null
+                    ? `https://www.google.com/maps/search/?api=1&query=${restaurant.mapLat},${restaurant.mapLng}`
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                Deschide în Google Maps
+              </a>
+              {restaurant?.mapLat != null && restaurant?.mapLng != null ? (
                 <a
                   className="btn btn-ghost"
                   href={`https://www.openstreetmap.org/?mlat=${restaurant.mapLat}&mlon=${restaurant.mapLng}#map=17/${restaurant.mapLat}/${restaurant.mapLng}`}

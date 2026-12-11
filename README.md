@@ -26,12 +26,11 @@ npm run db:seed -w @club-adakeea/web
 npm run dev
 ```
 
-Demo:
+Creează-ți cont din /register. Pentru rol ADMIN, în Supabase SQL:
 
-| Username | Parolă       | Rol   |
-|----------|--------------|-------|
-| `alex`   | `adakeea123` | USER  |
-| `admin`  | `adakeea123` | ADMIN |
+```sql
+UPDATE "User" SET role = 'ADMIN' WHERE email = 'EMAILUL_TAU';
+```
 
 ## Google OAuth (Supabase)
 
