@@ -117,7 +117,12 @@ export async function postMenuToFacebook(menu: {
   id: string;
   title: string;
   body: string;
-  items: { name: string; description: string | null; price: number }[];
+  menuPrice?: number | null;
+  courses?: {
+    title: string;
+    items: { name: string; description: string | null; price: number | null }[];
+  }[];
+  items?: { name: string; description: string | null; price: number | null }[];
 }) {
   const conn = await getFacebookConnection();
   if (!conn) {

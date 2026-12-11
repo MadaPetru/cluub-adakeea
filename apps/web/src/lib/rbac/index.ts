@@ -1,13 +1,16 @@
-/** Client-safe RBAC catalog. Server guards: `@/lib/rbac/access`. */
+/** Client-safe RBAC catalog. Server resolve/guards: `@/lib/rbac/resolve`, `@/lib/rbac/access`. */
 export {
+  ALL_ENTITLEMENTS,
+  APP_ROLES,
+  DEFAULT_ROLE_ENTITLEMENTS,
   ENTITLEMENTS,
   ENTITLEMENT_META,
   ROLE_ENTITLEMENTS,
-  entitlementsForRole,
+  defaultEntitlementsForRole,
   hasAllEntitlements,
   hasAnyEntitlement,
   isAppRole,
-  roleHasEntitlement,
+  isEntitlement,
   type AppRole,
   type Entitlement,
 } from "./catalog";

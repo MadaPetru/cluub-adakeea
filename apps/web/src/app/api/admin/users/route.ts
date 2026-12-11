@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { ENTITLEMENTS, entitlementsForRole } from "@/lib/rbac";
+import { ENTITLEMENTS } from "@/lib/rbac";
 import { requireEntitlement } from "@/lib/rbac/access";
+import { entitlementsForRole } from "@/lib/rbac/resolve";
 
-export async function GET() {
+export async function GET(req: Request) {
   const admin = await requireEntitlement(ENTITLEMENTS.USERS_MANAGE);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const q = new URL(req.url).searchParams.get("q")?.trim().toLowerCase() || "";
 
   const rows = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
@@ -22,10 +25,19 @@ export async function GET() {
     },
   });
 
-  const users = rows.map((u) => ({
-    ...u,
-    entitlements: entitlementsForRole(u.role),
-  }));
+  const withEntitlements = await Promise.all(
+    rows.map(async (u) => ({
+      ...u,
+      entitlements: await entitlementsForRole(u.role),
+    })),
+  );
+
+  const users = q
+    ? withEntitlements.filter((u) => {
+        const hay = `${u.name} ${u.username || ""} ${u.email} ${u.role}`.toLowerCase();
+        return hay.includes(q);
+      })
+    : withEntitlements;
 
   return NextResponse.json({ users });
 }
@@ -47,14 +59,15 @@ export async function PATCH(req: Request) {
   const target = await prisma.user.findUnique({ where: { id: parsed.data.userId } });
   if (!target) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-  const targetHadPanel = entitlementsForRole(target.role).includes(ENTITLEMENTS.ADMIN_PANEL);
-  const nextHasPanel = entitlementsForRole(parsed.data.role).includes(ENTITLEMENTS.ADMIN_PANEL);
+  const targetHadPanel = (await entitlementsForRole(target.role)).includes(ENTITLEMENTS.ADMIN_PANEL);
+  const nextHasPanel = (await entitlementsForRole(parsed.data.role)).includes(ENTITLEMENTS.ADMIN_PANEL);
 
   if (targetHadPanel && !nextHasPanel) {
     const admins = await prisma.user.findMany({ select: { role: true } });
-    const panelHolders = admins.filter((u) =>
-      entitlementsForRole(u.role).includes(ENTITLEMENTS.ADMIN_PANEL),
-    ).length;
+    let panelHolders = 0;
+    for (const u of admins) {
+      if ((await entitlementsForRole(u.role)).includes(ENTITLEMENTS.ADMIN_PANEL)) panelHolders += 1;
+    }
     if (panelHolders <= 1) {
       return NextResponse.json(
         { error: "Nu poți retrograda ultimul utilizator cu acces admin." },
@@ -78,6 +91,6 @@ export async function PATCH(req: Request) {
   });
 
   return NextResponse.json({
-    user: { ...updated, entitlements: entitlementsForRole(updated.role) },
+    user: { ...updated, entitlements: await entitlementsForRole(updated.role) },
   });
 }

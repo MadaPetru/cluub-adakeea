@@ -22,6 +22,7 @@ const patchSchema = z.object({
   mapEmbedUrl: z.string().optional(),
   pointsPerRon: z.number().positive().optional(),
   minBillForPoints: z.number().nonnegative().optional(),
+  publicMenuHistoryLimit: z.number().int().min(1).max(30).optional(),
 });
 
 export async function PATCH(req: Request) {

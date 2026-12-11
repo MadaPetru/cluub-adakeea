@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MenuPageContent } from "@/components/MenuPageContent";
 import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/db";
+import { menuDetailInclude } from "@/lib/menu-include";
 
 export const dynamic = "force-dynamic";
 
@@ -11,17 +12,21 @@ export const metadata: Metadata = {
 };
 
 export default async function MenuPage() {
-  const menu = await prisma.dailyMenu.findFirst({
+  const settings = await prisma.restaurantSettings.findUnique({ where: { id: 1 } });
+  const take = Math.min(30, Math.max(1, settings?.publicMenuHistoryLimit ?? 1));
+
+  const menus = await prisma.dailyMenu.findMany({
     where: { published: true },
     orderBy: [{ menuDate: "desc" }, { createdAt: "desc" }],
-    include: { items: { orderBy: { sortOrder: "asc" } } },
+    include: menuDetailInclude,
+    take,
   });
 
   return (
     <div className="page">
       <SiteHeader />
       <main className="section">
-        <MenuPageContent menu={menu} />
+        <MenuPageContent menus={menus} />
       </main>
     </div>
   );

@@ -3,16 +3,40 @@
 import { useCallback, useEffect, useState } from "react";
 
 type MenuItemDraft = { name: string; description: string; price: string };
+type CourseDraft = { title: string; items: MenuItemDraft[] };
+
+type MenuItemRow = {
+  id?: string;
+  name: string;
+  description: string | null;
+  price: number | null;
+  sortOrder: number;
+  courseId?: string | null;
+};
+
+type MenuCourseRow = {
+  id: string;
+  title: string;
+  sortOrder: number;
+  items: MenuItemRow[];
+};
+
 type MenuRow = {
   id: string;
   title: string;
   body: string;
+  menuPrice: number | null;
   menuDate: string;
   createdAt: string;
-  items: { name: string; description: string | null; price: number; sortOrder: number }[];
+  courses?: MenuCourseRow[];
+  items: MenuItemRow[];
 };
 
 const emptyItem = (): MenuItemDraft => ({ name: "", description: "", price: "" });
+const emptyCourse = (title: string): CourseDraft => ({
+  title,
+  items: [emptyItem(), emptyItem()],
+});
 
 type SocialStatus = {
   facebook: {
@@ -22,19 +46,35 @@ type SocialStatus = {
   };
 };
 
+function parsePrice(raw: string): number | null | typeof NaN {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed.replace(",", "."));
+  return Number.isNaN(n) ? NaN : n;
+}
+
 export default function AdminMenusPage() {
   const [title, setTitle] = useState("Meniul zilei");
   const [body, setBody] = useState("");
-  const [items, setItems] = useState<MenuItemDraft[]>([emptyItem(), emptyItem()]);
+  const [menuPrice, setMenuPrice] = useState("");
+  const [courses, setCourses] = useState<CourseDraft[]>([emptyCourse("Felul 1"), emptyCourse("Felul 2")]);
   const [history, setHistory] = useState<MenuRow[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<MenuRow | null>(null);
   const [shareFacebook, setShareFacebook] = useState(false);
   const [social, setSocial] = useState<SocialStatus | null>(null);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const loadHistory = useCallback(async () => {
-    const res = await fetch("/api/menu?history=1").then((r) => r.json());
+  const todayLabel = new Date().toLocaleDateString("ro-RO", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  const loadHistory = useCallback(async (q = "") => {
+    const res = await fetch(`/api/menu?history=1&q=${encodeURIComponent(q)}`).then((r) => r.json());
     setHistory(res.menus ?? []);
   }, []);
 
@@ -49,25 +89,85 @@ export default function AdminMenusPage() {
       .catch(() => null);
   }, [loadHistory]);
 
-  function updateItem(index: number, patch: Partial<MenuItemDraft>) {
-    setItems((prev) => prev.map((it, i) => (i === index ? { ...it, ...patch } : it)));
+  useEffect(() => {
+    const id = window.setTimeout(() => loadHistory(historyQuery), 200);
+    return () => window.clearTimeout(id);
+  }, [historyQuery, loadHistory]);
+
+  function updateCourseTitle(courseIndex: number, value: string) {
+    setCourses((prev) => prev.map((c, i) => (i === courseIndex ? { ...c, title: value } : c)));
+  }
+
+  function updateItem(courseIndex: number, itemIndex: number, patch: Partial<MenuItemDraft>) {
+    setCourses((prev) =>
+      prev.map((c, i) =>
+        i === courseIndex
+          ? { ...c, items: c.items.map((it, j) => (j === itemIndex ? { ...it, ...patch } : it)) }
+          : c,
+      ),
+    );
+  }
+
+  function addItem(courseIndex: number) {
+    setCourses((prev) =>
+      prev.map((c, i) => (i === courseIndex ? { ...c, items: [...c.items, emptyItem()] } : c)),
+    );
+  }
+
+  function removeItem(courseIndex: number, itemIndex: number) {
+    setCourses((prev) =>
+      prev.map((c, i) =>
+        i === courseIndex ? { ...c, items: c.items.filter((_, j) => j !== itemIndex) } : c,
+      ),
+    );
+  }
+
+  function addCourse() {
+    setCourses((prev) => [...prev, emptyCourse(`Felul ${prev.length + 1}`)]);
+  }
+
+  function removeCourse(courseIndex: number) {
+    setCourses((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== courseIndex)));
   }
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setMessage("");
-    const payloadItems = items
-      .filter((it) => it.name.trim())
-      .map((it, index) => ({
-        name: it.name.trim(),
-        description: it.description.trim() || undefined,
-        price: Number(it.price),
-        sortOrder: index,
-      }));
 
-    if (!payloadItems.length || payloadItems.some((it) => Number.isNaN(it.price))) {
-      setError("Adaugă cel puțin un produs cu preț valid.");
+    const payloadCourses = courses
+      .map((course, courseIndex) => {
+        const items = course.items
+          .filter((it) => it.name.trim())
+          .map((it, itemIndex) => {
+            const price = parsePrice(it.price);
+            return {
+              name: it.name.trim(),
+              description: it.description.trim() || undefined,
+              price,
+              sortOrder: itemIndex,
+            };
+          });
+        return {
+          title: course.title.trim() || `Felul ${courseIndex + 1}`,
+          sortOrder: courseIndex,
+          items,
+        };
+      })
+      .filter((c) => c.items.length > 0);
+
+    if (!payloadCourses.length) {
+      setError("Adaugă cel puțin un fel cu un produs.");
+      return;
+    }
+    if (payloadCourses.some((c) => c.items.some((it) => it.price != null && Number.isNaN(it.price)))) {
+      setError("Prețul pe produs e invalid (lasă gol sau pune un număr).");
+      return;
+    }
+
+    const parsedMenuPrice = parsePrice(menuPrice);
+    if (parsedMenuPrice != null && Number.isNaN(parsedMenuPrice)) {
+      setError("Prețul meniului e invalid.");
       return;
     }
 
@@ -77,7 +177,8 @@ export default function AdminMenusPage() {
       body: JSON.stringify({
         title,
         body,
-        items: payloadItems,
+        menuPrice: parsedMenuPrice,
+        courses: payloadCourses,
         share: { facebook: shareFacebook },
       }),
     });
@@ -94,29 +195,60 @@ export default function AdminMenusPage() {
       else msg += ` Facebook eșuat: ${fb.detail}`;
     }
     setMessage(msg);
-    setItems([emptyItem(), emptyItem()]);
+    setMenuPrice("");
+    setCourses([emptyCourse("Felul 1"), emptyCourse("Felul 2")]);
     loadHistory();
+  }
+
+  function coursesFromMenu(menu: MenuRow): { title: string; items: MenuItemRow[] }[] {
+    if (menu.courses?.length) {
+      return menu.courses.map((c) => ({ title: c.title, items: c.items }));
+    }
+    return [{ title: "Meniu", items: menu.items }];
   }
 
   function loadAsDraft(menu: MenuRow) {
     setTitle(menu.title);
     setBody(menu.body || "");
-    setItems(
-      menu.items.map((it) => ({
-        name: it.name,
-        description: it.description ?? "",
-        price: String(it.price),
+    setMenuPrice(menu.menuPrice != null ? String(menu.menuPrice) : "");
+    setCourses(
+      coursesFromMenu(menu).map((c) => ({
+        title: c.title,
+        items: c.items.map((it) => ({
+          name: it.name,
+          description: it.description ?? "",
+          price: it.price != null ? String(it.price) : "",
+        })),
       })),
     );
     setSelected(null);
     setMessage("Meniu încărcat ca draft — publică din nou pentru a-l face activ.");
   }
 
+  async function deleteMenu(menu: MenuRow) {
+    if (!window.confirm(`Ștergi meniul „${menu.title}”?`)) return;
+    setDeletingId(menu.id);
+    setError("");
+    setMessage("");
+    const res = await fetch(`/api/menu?id=${encodeURIComponent(menu.id)}`, { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    setDeletingId(null);
+    if (!res.ok) {
+      setError(data.error || "Ștergere eșuată");
+      return;
+    }
+    if (selected?.id === menu.id) setSelected(null);
+    setMessage("Meniul a fost șters.");
+    loadHistory(historyQuery);
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
       <section>
         <h1 className="display text-4xl">Meniuri</h1>
-        <p className="mt-2 text-sm text-[#b7c7b6]">Publică meniul zilei cu prețuri. Istoricul rămâne.</p>
+        <p className="mt-2 text-sm text-[#b7c7b6]">
+          Felul 1 / Felul 2 cu seturi de produse. Preț pe meniu și/sau pe produs (opțional).
+        </p>
         <form onSubmit={publish} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
           <label className="block text-sm font-semibold">
             Titlu
@@ -126,6 +258,9 @@ export default function AdminMenusPage() {
               onChange={(e) => setTitle(e.target.value)}
               required
             />
+            <span className="mt-1 block text-xs font-normal text-[#9aaf99]">
+              La publicare se adaugă automat data: „{title.trim() || "Meniul zilei"} — {todayLabel}”
+            </span>
           </label>
           <label className="block text-sm font-semibold">
             Notă (opțional)
@@ -135,45 +270,80 @@ export default function AdminMenusPage() {
               onChange={(e) => setBody(e.target.value)}
             />
           </label>
+          <label className="block text-sm font-semibold">
+            Preț meniu (opțional)
+            <input
+              className="mt-1 w-full max-w-xs rounded-xl border border-white/15 bg-white/10 px-3 py-2"
+              placeholder="ex. 45"
+              inputMode="decimal"
+              value={menuPrice}
+              onChange={(e) => setMenuPrice(e.target.value)}
+            />
+          </label>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Produse</h2>
-              <button
-                type="button"
-                className="text-sm text-[var(--accent)]"
-                onClick={() => setItems((prev) => [...prev, emptyItem()])}
-              >
-                + Adaugă
+              <h2 className="font-semibold">Feluri</h2>
+              <button type="button" className="text-sm text-[var(--accent)]" onClick={addCourse}>
+                + Adaugă fel
               </button>
             </div>
-            {items.map((item, index) => (
-              <div key={index} className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[1fr_1fr_100px_auto]">
-                <input
-                  className="rounded-lg border border-white/15 bg-white/10 px-3 py-2"
-                  placeholder="Nume"
-                  value={item.name}
-                  onChange={(e) => updateItem(index, { name: e.target.value })}
-                />
-                <input
-                  className="rounded-lg border border-white/15 bg-white/10 px-3 py-2"
-                  placeholder="Descriere"
-                  value={item.description}
-                  onChange={(e) => updateItem(index, { description: e.target.value })}
-                />
-                <input
-                  className="rounded-lg border border-white/15 bg-white/10 px-3 py-2"
-                  placeholder="Preț"
-                  inputMode="decimal"
-                  value={item.price}
-                  onChange={(e) => updateItem(index, { price: e.target.value })}
-                />
-                <button
-                  type="button"
-                  className="text-sm text-red-300"
-                  onClick={() => setItems((prev) => prev.filter((_, i) => i !== index))}
-                >
-                  Șterge
+
+            {courses.map((course, courseIndex) => (
+              <div key={courseIndex} className="space-y-3 rounded-2xl border border-white/10 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    className="min-w-[10rem] flex-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 font-semibold"
+                    value={course.title}
+                    onChange={(e) => updateCourseTitle(courseIndex, e.target.value)}
+                    placeholder={`Felul ${courseIndex + 1}`}
+                  />
+                  <button
+                    type="button"
+                    className="text-sm text-red-300 disabled:opacity-40"
+                    disabled={courses.length <= 1}
+                    onClick={() => removeCourse(courseIndex)}
+                  >
+                    Șterge fel
+                  </button>
+                </div>
+
+                {course.items.map((item, itemIndex) => (
+                  <div
+                    key={itemIndex}
+                    className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-[1fr_1fr_100px_auto]"
+                  >
+                    <input
+                      className="rounded-lg border border-white/15 bg-white/10 px-3 py-2"
+                      placeholder="Nume"
+                      value={item.name}
+                      onChange={(e) => updateItem(courseIndex, itemIndex, { name: e.target.value })}
+                    />
+                    <input
+                      className="rounded-lg border border-white/15 bg-white/10 px-3 py-2"
+                      placeholder="Descriere"
+                      value={item.description}
+                      onChange={(e) => updateItem(courseIndex, itemIndex, { description: e.target.value })}
+                    />
+                    <input
+                      className="rounded-lg border border-white/15 bg-white/10 px-3 py-2"
+                      placeholder="Preț (opț.)"
+                      inputMode="decimal"
+                      value={item.price}
+                      onChange={(e) => updateItem(courseIndex, itemIndex, { price: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="text-sm text-red-300"
+                      onClick={() => removeItem(courseIndex, itemIndex)}
+                    >
+                      Șterge
+                    </button>
+                  </div>
+                ))}
+
+                <button type="button" className="text-sm text-[var(--accent)]" onClick={() => addItem(courseIndex)}>
+                  + Produs în {course.title || `Felul ${courseIndex + 1}`}
                 </button>
               </div>
             ))}
@@ -192,9 +362,7 @@ export default function AdminMenusPage() {
               <span>
                 <span className="font-semibold">Facebook</span>
                 {social?.facebook?.connected ? (
-                  <span className="block text-[#9aaf99]">
-                    Page: {social.facebook.connection?.pageName}
-                  </span>
+                  <span className="block text-[#9aaf99]">Page: {social.facebook.connection?.pageName}</span>
                 ) : (
                   <span className="block text-[#9aaf99]">
                     {social?.facebook?.configured === false
@@ -216,24 +384,43 @@ export default function AdminMenusPage() {
 
       <section>
         <h2 className="display text-2xl">Istoric</h2>
+        <label className="mt-3 block text-sm font-semibold">
+          Caută în istoric
+          <input
+            className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2"
+            placeholder="Titlu, fel, produs…"
+            value={historyQuery}
+            onChange={(e) => setHistoryQuery(e.target.value)}
+          />
+        </label>
         <ul className="mt-4 space-y-2">
-          {history.map((menu) => (
-            <li key={menu.id}>
-              <button
-                type="button"
-                className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left hover:border-[var(--accent)]/40"
-                onClick={() => setSelected(menu)}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="font-semibold">{menu.title}</p>
-                  <p className="text-xs text-[#9aaf99]">
-                    {new Date(menu.menuDate).toLocaleDateString("ro-RO")}
+          {history.map((menu) => {
+            const courseCount = menu.courses?.length || 0;
+            const itemCount =
+              menu.courses?.reduce((n, c) => n + c.items.length, 0) || menu.items.length;
+            return (
+              <li key={menu.id}>
+                <button
+                  type="button"
+                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left hover:border-[var(--accent)]/40"
+                  onClick={() => setSelected(menu)}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-semibold">{menu.title}</p>
+                    <p className="text-xs text-[#9aaf99]">
+                      {new Date(menu.menuDate).toLocaleDateString("ro-RO")}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-sm text-[#b7c7b6]">
+                    {courseCount ? `${courseCount} feluri · ` : ""}
+                    {itemCount} produse
+                    {menu.menuPrice != null ? ` · meniu ${menu.menuPrice.toFixed(2)} RON` : ""}
                   </p>
-                </div>
-                <p className="mt-1 text-sm text-[#b7c7b6]">{menu.items.length} produse</p>
-              </button>
-            </li>
-          ))}
+                </button>
+              </li>
+            );
+          })}
+          {!history.length ? <p className="text-sm text-[#9aaf99]">Niciun meniu găsit.</p> : null}
         </ul>
 
         {selected ? (
@@ -241,29 +428,55 @@ export default function AdminMenusPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="display text-xl">{selected.title}</h3>
-                <p className="text-xs text-[#9aaf99]">
-                  {new Date(selected.menuDate).toLocaleString("ro-RO")}
-                </p>
+                <p className="text-xs text-[#9aaf99]">{new Date(selected.menuDate).toLocaleString("ro-RO")}</p>
+                {selected.menuPrice != null ? (
+                  <p className="mt-1 text-sm font-semibold text-[var(--accent)]">
+                    Preț meniu: {selected.menuPrice.toFixed(2)} RON
+                  </p>
+                ) : null}
               </div>
               <button type="button" className="text-sm text-[#9aaf99]" onClick={() => setSelected(null)}>
                 Închide
               </button>
             </div>
             {selected.body ? <p className="mt-2 text-sm text-[#b7c7b6]">{selected.body}</p> : null}
-            <ul className="mt-4 space-y-2">
-              {selected.items.map((it, i) => (
-                <li key={i} className="flex justify-between gap-3 border-b border-white/10 py-2 text-sm">
-                  <div>
-                    <p className="font-semibold">{it.name}</p>
-                    {it.description ? <p className="text-[#9aaf99]">{it.description}</p> : null}
-                  </div>
-                  <p className="font-bold text-[var(--accent)]">{it.price.toFixed(2)} RON</p>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="btn btn-ghost mt-4 border-white/20 text-white" onClick={() => loadAsDraft(selected)}>
-              Folosește ca draft
-            </button>
+
+            {coursesFromMenu(selected).map((course, ci) => (
+              <div key={ci} className="mt-4">
+                <p className="text-sm font-semibold text-[var(--accent)]">{course.title}</p>
+                <ul className="mt-2 space-y-2">
+                  {course.items.map((it, i) => (
+                    <li key={i} className="flex justify-between gap-3 border-b border-white/10 py-2 text-sm">
+                      <div>
+                        <p className="font-semibold">{it.name}</p>
+                        {it.description ? <p className="text-[#9aaf99]">{it.description}</p> : null}
+                      </div>
+                      <p className="font-bold text-[var(--accent)]">
+                        {it.price != null ? `${it.price.toFixed(2)} RON` : "—"}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-ghost border-white/20 text-white"
+                onClick={() => loadAsDraft(selected)}
+              >
+                Folosește ca draft
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost border-red-400/40 text-red-300"
+                disabled={deletingId === selected.id}
+                onClick={() => deleteMenu(selected)}
+              >
+                {deletingId === selected.id ? "…" : "Șterge meniul"}
+              </button>
+            </div>
           </div>
         ) : null}
       </section>

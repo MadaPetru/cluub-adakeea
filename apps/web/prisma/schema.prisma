@@ -43,25 +43,41 @@ model PointTransaction {
 }
 
 model DailyMenu {
-  id        String     @id @default(cuid())
+  id        String       @id @default(cuid())
   title     String
-  body      String     @default("")
+  body      String       @default("")
   imageUrl  String?
+  /// Optional price for the whole menu (set menu instead of / in addition to per-item prices).
+  menuPrice Float?
   menuDate  DateTime
-  published Boolean    @default(true)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  published Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  courses   MenuCourse[]
   items     MenuItem[]
 }
 
-model MenuItem {
-  id          String    @id @default(cuid())
+/// Course / course section on a menu (Felul 1, Felul 2, Desert, …).
+model MenuCourse {
+  id          String     @id @default(cuid())
   dailyMenuId String
-  dailyMenu   DailyMenu @relation(fields: [dailyMenuId], references: [id], onDelete: Cascade)
+  dailyMenu   DailyMenu  @relation(fields: [dailyMenuId], references: [id], onDelete: Cascade)
+  title       String
+  sortOrder   Int        @default(0)
+  items       MenuItem[]
+}
+
+model MenuItem {
+  id          String      @id @default(cuid())
+  dailyMenuId String
+  dailyMenu   DailyMenu   @relation(fields: [dailyMenuId], references: [id], onDelete: Cascade)
+  courseId    String?
+  course      MenuCourse? @relation(fields: [courseId], references: [id], onDelete: Cascade)
   name        String
   description String?
-  price       Float
-  sortOrder   Int       @default(0)
+  /// Optional — leave empty when pricing the whole menu via DailyMenu.menuPrice.
+  price       Float?
+  sortOrder   Int         @default(0)
 }
 
 model Reward {
@@ -85,19 +101,30 @@ model Redemption {
 }
 
 model RestaurantSettings {
-  id               Int    @id @default(1)
-  name             String @default("Adakeea Grill")
-  tagline          String @default("Club Adakeea")
-  address          String @default("")
-  phone            String @default("")
-  whatsapp         String @default("")
-  email            String @default("")
-  hours            String @default("")
-  mapLat           Float  @default(0)
-  mapLng           Float  @default(0)
-  mapEmbedUrl      String @default("")
-  pointsPerRon     Float  @default(1)
-  minBillForPoints Float  @default(0)
+  id                     Int @id @default(1)
+  name                   String @default("Adakeea Grill")
+  tagline                String @default("Club Adakeea")
+  address                String @default("")
+  phone                  String @default("")
+  whatsapp               String @default("")
+  email                  String @default("")
+  hours                  String @default("")
+  mapLat                 Float  @default(0)
+  mapLng                 Float  @default(0)
+  mapEmbedUrl            String @default("")
+  pointsPerRon           Float  @default(1)
+  minBillForPoints       Float  @default(0)
+  /// How many published daily menus guests can see (today + past). Min 1.
+  publicMenuHistoryLimit Int    @default(1)
+}
+
+/// Entitlements granted by a role. Editable in Admin → Utilizatori.
+model RoleEntitlement {
+  roleId        String
+  entitlementId String
+
+  @@id([roleId, entitlementId])
+  @@index([roleId])
 }
 
 model ContactMessage {

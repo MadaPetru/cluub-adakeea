@@ -18,6 +18,8 @@ export const ENTITLEMENTS = {
 
 export type Entitlement = (typeof ENTITLEMENTS)[keyof typeof ENTITLEMENTS];
 
+export const ALL_ENTITLEMENTS = Object.values(ENTITLEMENTS) as Entitlement[];
+
 export const ENTITLEMENT_META: Record<
   Entitlement,
   { label: string; description: string }
@@ -36,7 +38,7 @@ export const ENTITLEMENT_META: Record<
   },
   [ENTITLEMENTS.USERS_MANAGE]: {
     label: "Manage users",
-    description: "Assign roles to users",
+    description: "Assign roles and edit role entitlements",
   },
   [ENTITLEMENTS.MESSAGES_MANAGE]: {
     label: "Manage messages",
@@ -66,8 +68,10 @@ export const ENTITLEMENT_META: Record<
 
 export type AppRole = "USER" | "ADMIN";
 
-/** Role → entitlements (the only place roles map to access). */
-export const ROLE_ENTITLEMENTS: Record<AppRole, readonly Entitlement[]> = {
+export const APP_ROLES: AppRole[] = ["USER", "ADMIN"];
+
+/** Default role → entitlements (seeded / fallback when DB empty). */
+export const DEFAULT_ROLE_ENTITLEMENTS: Record<AppRole, readonly Entitlement[]> = {
   USER: [ENTITLEMENTS.LOYALTY_CARD],
   ADMIN: [
     ENTITLEMENTS.LOYALTY_CARD,
@@ -83,17 +87,20 @@ export const ROLE_ENTITLEMENTS: Record<AppRole, readonly Entitlement[]> = {
   ],
 };
 
+/** @deprecated use DEFAULT_ROLE_ENTITLEMENTS — kept for UI fallbacks */
+export const ROLE_ENTITLEMENTS = DEFAULT_ROLE_ENTITLEMENTS;
+
 export function isAppRole(value: string): value is AppRole {
   return value === "USER" || value === "ADMIN";
 }
 
-export function entitlementsForRole(role: string): Entitlement[] {
-  if (!isAppRole(role)) return [...ROLE_ENTITLEMENTS.USER];
-  return [...ROLE_ENTITLEMENTS[role]];
+export function isEntitlement(value: string): value is Entitlement {
+  return (ALL_ENTITLEMENTS as string[]).includes(value);
 }
 
-export function roleHasEntitlement(role: string, entitlement: Entitlement): boolean {
-  return entitlementsForRole(role).includes(entitlement);
+export function defaultEntitlementsForRole(role: string): Entitlement[] {
+  if (!isAppRole(role)) return [...DEFAULT_ROLE_ENTITLEMENTS.USER];
+  return [...DEFAULT_ROLE_ENTITLEMENTS[role]];
 }
 
 export function hasAllEntitlements(owned: readonly string[], needed: readonly Entitlement[]): boolean {

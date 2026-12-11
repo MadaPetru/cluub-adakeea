@@ -4,8 +4,9 @@ import { prisma } from "@/lib/db";
 import { getPosProvider } from "@/lib/pos";
 import { computePointsForAmount, getPointsSettings } from "@/lib/points";
 import { verifyGuestQrPayload } from "@/lib/qr";
-import { ENTITLEMENTS, entitlementsForRole } from "@/lib/rbac";
+import { ENTITLEMENTS } from "@/lib/rbac";
 import { requireEntitlement } from "@/lib/rbac/access";
+import { entitlementsForRole } from "@/lib/rbac/resolve";
 
 const schema = z.object({
   posExternalId: z.string().min(1),
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
   }
 
   const guest = await prisma.user.findUnique({ where: { id: verified.userId } });
-  const guestEntitlements = guest ? entitlementsForRole(guest.role) : [];
+  const guestEntitlements = guest ? await entitlementsForRole(guest.role) : [];
   const isGuestCard =
     guestEntitlements.includes(ENTITLEMENTS.LOYALTY_CARD) &&
     !guestEntitlements.includes(ENTITLEMENTS.LOYALTY_STAFF);

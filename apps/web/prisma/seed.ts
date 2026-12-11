@@ -9,12 +9,14 @@ async function main() {
   await prisma.redemption.deleteMany();
   await prisma.pointTransaction.deleteMany();
   await prisma.menuItem.deleteMany();
+  await prisma.menuCourse.deleteMany();
   await prisma.dailyMenu.deleteMany();
   await prisma.reward.deleteMany();
   await prisma.contactMessage.deleteMany();
   await prisma.socialShareLog.deleteMany();
   await prisma.socialConnection.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.roleEntitlement.deleteMany();
   await prisma.restaurantSettings.deleteMany();
 
   await prisma.restaurantSettings.create({
@@ -33,43 +35,68 @@ async function main() {
         "https://www.openstreetmap.org/export/embed.html?bbox=22.01521%2C46.930421%2C22.05521%2C46.950421&layer=mapnik&marker=46.940421%2C22.03521",
       pointsPerRon: 1,
       minBillForPoints: 0,
+      publicMenuHistoryLimit: 3,
     },
+  });
+
+  const { DEFAULT_ROLE_ENTITLEMENTS, APP_ROLES } = await import("../src/lib/rbac/catalog");
+  await prisma.roleEntitlement.createMany({
+    data: APP_ROLES.flatMap((role) =>
+      DEFAULT_ROLE_ENTITLEMENTS[role].map((entitlementId) => ({ roleId: role, entitlementId })),
+    ),
   });
 
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
 
-  await prisma.dailyMenu.create({
+  const menuYesterday = await prisma.dailyMenu.create({
     data: {
       title: "Meniul zilei — ieri",
       body: "Variantă din istoric",
       menuDate: yesterday,
+      menuPrice: 55,
       published: true,
-      items: {
-        create: [
-          { name: "Ciorbă de burtă", description: "Cu smântână", price: 28, sortOrder: 0 },
-          { name: "Mici cu muștar", price: 32, sortOrder: 1 },
-          { name: "Papanași", price: 24, sortOrder: 2 },
-        ],
-      },
     },
   });
+  const yCourse1 = await prisma.menuCourse.create({
+    data: { dailyMenuId: menuYesterday.id, title: "Felul 1", sortOrder: 0 },
+  });
+  const yCourse2 = await prisma.menuCourse.create({
+    data: { dailyMenuId: menuYesterday.id, title: "Felul 2", sortOrder: 1 },
+  });
+  await prisma.menuItem.createMany({
+    data: [
+      { dailyMenuId: menuYesterday.id, courseId: yCourse1.id, name: "Ciorbă de burtă", description: "Cu smântână", price: null, sortOrder: 0 },
+      { dailyMenuId: menuYesterday.id, courseId: yCourse2.id, name: "Mici cu muștar", price: null, sortOrder: 0 },
+      { dailyMenuId: menuYesterday.id, courseId: yCourse2.id, name: "Papanași", price: null, sortOrder: 1 },
+    ],
+  });
 
-  await prisma.dailyMenu.create({
+  const menuToday = await prisma.dailyMenu.create({
     data: {
       title: "Meniul zilei",
       body: "Proaspăt de la grill",
       menuDate: new Date(),
+      menuPrice: 58,
       published: true,
-      items: {
-        create: [
-          { name: "Supă cremă de dovleac", description: "Cu semințe prăjite", price: 22, sortOrder: 0 },
-          { name: "Piept de pui la grill", description: "Cu legume de sezon", price: 42, sortOrder: 1 },
-          { name: "Salată de sezon", price: 26, sortOrder: 2 },
-          { name: "Papanași cu smântână", price: 24, sortOrder: 3 },
-        ],
-      },
     },
+  });
+  const tCourse1 = await prisma.menuCourse.create({
+    data: { dailyMenuId: menuToday.id, title: "Felul 1", sortOrder: 0 },
+  });
+  const tCourse2 = await prisma.menuCourse.create({
+    data: { dailyMenuId: menuToday.id, title: "Felul 2", sortOrder: 1 },
+  });
+  const tCourse3 = await prisma.menuCourse.create({
+    data: { dailyMenuId: menuToday.id, title: "Desert", sortOrder: 2 },
+  });
+  await prisma.menuItem.createMany({
+    data: [
+      { dailyMenuId: menuToday.id, courseId: tCourse1.id, name: "Supă cremă de dovleac", description: "Cu semințe prăjite", price: null, sortOrder: 0 },
+      { dailyMenuId: menuToday.id, courseId: tCourse2.id, name: "Piept de pui la grill", description: "Cu legume de sezon", price: null, sortOrder: 0 },
+      { dailyMenuId: menuToday.id, courseId: tCourse2.id, name: "Salată de sezon", price: null, sortOrder: 1 },
+      { dailyMenuId: menuToday.id, courseId: tCourse3.id, name: "Papanași cu smântână", price: null, sortOrder: 0 },
+    ],
   });
 
   await prisma.reward.createMany({

@@ -1,7 +1,12 @@
+type MenuItemLike = { name: string; description?: string | null; price?: number | null };
+type MenuCourseLike = { title: string; items: MenuItemLike[] };
+
 type MenuLike = {
   title: string;
   body?: string | null;
-  items: { name: string; description?: string | null; price: number }[];
+  menuPrice?: number | null;
+  courses?: MenuCourseLike[];
+  items?: MenuItemLike[];
 };
 
 export function formatMenuSocialPost(
@@ -10,16 +15,33 @@ export function formatMenuSocialPost(
 ) {
   const lines: string[] = [];
   lines.push(`${menu.title} — ${opts.restaurantName}`);
-  lines.push("");
-  for (const item of menu.items) {
-    const desc = item.description ? ` (${item.description})` : "";
-    lines.push(`• ${item.name}${desc} — ${item.price.toFixed(2)} RON`);
+  if (menu.menuPrice != null) {
+    lines.push(`Preț meniu: ${menu.menuPrice.toFixed(2)} RON`);
   }
-  if (menu.body?.trim()) {
+  lines.push("");
+
+  const courses =
+    menu.courses && menu.courses.length
+      ? menu.courses
+      : menu.items?.length
+        ? [{ title: "Meniu", items: menu.items }]
+        : [];
+
+  for (const course of courses) {
+    lines.push(course.title);
+    for (const item of course.items) {
+      const desc = item.description ? ` (${item.description})` : "";
+      const price =
+        item.price != null && !Number.isNaN(item.price) ? ` — ${item.price.toFixed(2)} RON` : "";
+      lines.push(`• ${item.name}${desc}${price}`);
+    }
     lines.push("");
-    lines.push(menu.body.trim());
   }
-  lines.push("");
+
+  if (menu.body?.trim()) {
+    lines.push(menu.body.trim());
+    lines.push("");
+  }
   lines.push(`Vezi meniul: ${opts.menuUrl}`);
   return lines.join("\n");
 }

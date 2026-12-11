@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ensureUserProfile } from "@/lib/profile";
-import { entitlementsForRole, type AppRole, type Entitlement } from "@/lib/rbac/catalog";
+import type { AppRole, Entitlement } from "@/lib/rbac/catalog";
+import { entitlementsForRole } from "@/lib/rbac/resolve";
 import { prisma } from "./db";
 
 export type { AppRole, Entitlement };
@@ -41,7 +42,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     name: profile.name,
     username: profile.username ?? "",
     role,
-    entitlements: entitlementsForRole(role),
+    entitlements: await entitlementsForRole(role),
     points: profile.points,
     image: profile.image,
   };

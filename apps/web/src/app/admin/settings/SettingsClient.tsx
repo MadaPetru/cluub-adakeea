@@ -16,6 +16,7 @@ type Settings = {
   mapEmbedUrl: string;
   pointsPerRon: number;
   minBillForPoints: number;
+  publicMenuHistoryLimit: number;
 };
 
 type FbStatus = {
@@ -39,7 +40,12 @@ export function SettingsClient() {
   useEffect(() => {
     fetch("/api/restaurant")
       .then((r) => r.json())
-      .then((d) => setForm(d.restaurant));
+      .then((d) =>
+        setForm({
+          ...d.restaurant,
+          publicMenuHistoryLimit: d.restaurant?.publicMenuHistoryLimit ?? 1,
+        }),
+      );
     loadSocial();
   }, []);
 
@@ -70,6 +76,7 @@ export function SettingsClient() {
         mapLng: Number(form.mapLng),
         pointsPerRon: Number(form.pointsPerRon),
         minBillForPoints: Number(form.minBillForPoints),
+        publicMenuHistoryLimit: Number(form.publicMenuHistoryLimit),
       }),
     });
     const data = await res.json();
@@ -202,6 +209,20 @@ export function SettingsClient() {
             />
           </label>
         </div>
+        <label className="block text-sm font-semibold">
+          Câte meniuri din trecut văd clienții pe site
+          <input
+            type="number"
+            min={1}
+            max={30}
+            className="mt-1 w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2"
+            value={form.publicMenuHistoryLimit ?? 1}
+            onChange={(e) => set("publicMenuHistoryLimit", Number(e.target.value))}
+          />
+          <span className="mt-1 block text-xs font-normal text-[#9aaf99]">
+            1 = doar meniul curent; 2 = azi + 1 din trecut; maxim 30.
+          </span>
+        </label>
         {form.mapEmbedUrl ? (
           <iframe title="Preview map" src={form.mapEmbedUrl} className="h-56 w-full rounded-2xl border-0" />
         ) : null}
