@@ -195,23 +195,29 @@ export default function AdminEmailTemplatesPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveId(tab.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
+                aria-pressed={active}
+                className={`rounded-2xl border-2 p-4 text-left transition ${
                   active
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_0_0_1px_rgba(162,217,76,0.35)]"
-                    : "border-white/25 bg-[#173528] text-[#eef4ea] hover:border-white/50 hover:bg-[#1c3d30]"
+                    ? "border-[var(--accent)] bg-[#f3f8ec] shadow-[0_0_0_3px_rgba(162,217,76,0.45)]"
+                    : "border-[#9bb59a] bg-[#f3f8ec] hover:border-[var(--accent)]"
                 }`}
               >
-                <span
-                  className={`inline-block rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.12em] ${
-                    active ? "bg-black/15 text-[var(--accent-ink)]" : "bg-white/10 text-[var(--accent)]"
-                  }`}
-                >
-                  {tab.badge}
+                <span className="flex items-center justify-between gap-2">
+                  <span className="inline-block rounded-full bg-[#143528] px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-[#eef4ea]">
+                    {tab.badge}
+                  </span>
+                  {active ? (
+                    <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
+                      Selectat
+                    </span>
+                  ) : (
+                    <span className="rounded-full border border-[#9bb59a] px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.08em] text-[#3a4f45]">
+                      Alege
+                    </span>
+                  )}
                 </span>
-                <span className="mt-3 block display text-2xl leading-none">{tab.title}</span>
-                <span className={`mt-2 block text-sm ${active ? "text-[var(--accent-ink)]/80" : "text-[#b7c7b6]"}`}>
-                  {tab.hint}
-                </span>
+                <span className="mt-3 block display text-2xl leading-none text-[#12241c]">{tab.title}</span>
+                <span className="mt-2 block text-sm text-[#3a4f45]">{tab.hint}</span>
               </button>
             );
           })}
