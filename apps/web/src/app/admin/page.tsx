@@ -27,7 +27,7 @@ export default function AdminDashboardPage() {
     { label: "Noi (7 zile)", value: stats?.usersNew, href: "/admin/users" },
     { label: "Admini", value: stats?.admins, href: "/admin/users" },
     { label: "Puncte acordate", value: stats?.pointsIssued, href: "/admin/pos" },
-    { label: "Redeem-uri", value: stats?.redemptions, href: "/admin/pos" },
+    { label: "Recompense folosite", value: stats?.redemptions, href: "/admin/pos" },
     { label: "Meniuri publicate", value: stats?.menusPublished, href: "/admin/menus" },
     { label: "Mesaje necitite", value: stats?.unreadMessages, href: "/admin/messages" },
   ];

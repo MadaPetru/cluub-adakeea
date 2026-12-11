@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { formatEventSocialPost } from "./format-event-post";
 import { formatMenuSocialPost } from "./format-menu-post";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
@@ -172,6 +173,72 @@ export async function postMenuToFacebook(menu: {
     data: {
       provider: "facebook",
       menuId: menu.id,
+      externalId: data.id,
+      status: "ok",
+      detail: `Posted as ${conn.pageName}`,
+    },
+  });
+
+  return { ok: true as const, status: "ok" as const, externalId: data.id, pageName: conn.pageName };
+}
+
+export async function postEventToFacebook(event: {
+  id: string;
+  title: string;
+  description: string;
+  location: string;
+  startsAt: Date;
+  endsAt: Date | null;
+}) {
+  const conn = await getFacebookConnection();
+  if (!conn) {
+    const log = await prisma.socialShareLog.create({
+      data: {
+        provider: "facebook",
+        eventId: event.id,
+        status: "skipped",
+        detail: "Facebook nu este conectat",
+      },
+    });
+    return { ok: false as const, status: "skipped" as const, detail: log.detail };
+  }
+
+  const restaurant = await prisma.restaurantSettings.findUnique({ where: { id: 1 } });
+  const base = (process.env.AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
+  const message = formatEventSocialPost(event, {
+    restaurantName: restaurant?.name || "Adakeea Grill",
+    eventUrl: `${base}/events`,
+    fallbackLocation: restaurant?.address || undefined,
+  });
+
+  const url = new URL(`${GRAPH}/${conn.pageId}/feed`);
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message,
+      access_token: conn.accessToken,
+    }),
+  });
+  const data = (await res.json()) as { id?: string; error?: { message: string } };
+
+  if (!res.ok || !data.id) {
+    const detail = data.error?.message || "Postare Facebook eșuată";
+    await prisma.socialShareLog.create({
+      data: {
+        provider: "facebook",
+        eventId: event.id,
+        status: "error",
+        detail,
+      },
+    });
+    return { ok: false as const, status: "error" as const, detail };
+  }
+
+  await prisma.socialShareLog.create({
+    data: {
+      provider: "facebook",
+      eventId: event.id,
       externalId: data.id,
       status: "ok",
       detail: `Posted as ${conn.pageName}`,

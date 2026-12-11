@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <h2 className="display text-xl text-[var(--ink)]">Ce colectăm</h2>
       <ul className="list-disc space-y-1 pl-5">
         <li>Date de cont: username, email, nume, parolă hash-uită (sau date din Google).</li>
-        <li>Date de loialitate: puncte, tranzacții, redeem-uri.</li>
+        <li>Date de loialitate: puncte, tranzacții, recompense folosite.</li>
         <li>Mesaje trimise prin formularul de contact.</li>
         <li>Date tehnice necesare sesiunii (cookie-uri de autentificare).</li>
       </ul>

@@ -14,6 +14,7 @@ export const ENTITLEMENTS = {
   LOYALTY_STAFF: "loyalty.staff",
   SOCIAL_MANAGE: "social.manage",
   STATS_VIEW: "stats.view",
+  EVENTS_MANAGE: "events.manage",
 } as const;
 
 export type Entitlement = (typeof ENTITLEMENTS)[keyof typeof ENTITLEMENTS];
@@ -54,7 +55,7 @@ export const ENTITLEMENT_META: Record<
   },
   [ENTITLEMENTS.LOYALTY_STAFF]: {
     label: "Loyalty staff",
-    description: "Attach sales and redeem rewards for guests",
+    description: "Attach sales and apply guest rewards (spend points)",
   },
   [ENTITLEMENTS.SOCIAL_MANAGE]: {
     label: "Manage social",
@@ -63,6 +64,10 @@ export const ENTITLEMENT_META: Record<
   [ENTITLEMENTS.STATS_VIEW]: {
     label: "View stats",
     description: "View admin dashboard statistics",
+  },
+  [ENTITLEMENTS.EVENTS_MANAGE]: {
+    label: "Manage events",
+    description: "Create and publish restaurant events",
   },
 };
 
@@ -84,6 +89,7 @@ export const DEFAULT_ROLE_ENTITLEMENTS: Record<AppRole, readonly Entitlement[]> 
     ENTITLEMENTS.LOYALTY_STAFF,
     ENTITLEMENTS.SOCIAL_MANAGE,
     ENTITLEMENTS.STATS_VIEW,
+    ENTITLEMENTS.EVENTS_MANAGE,
   ],
 };
 

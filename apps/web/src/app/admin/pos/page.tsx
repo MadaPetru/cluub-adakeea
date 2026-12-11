@@ -78,10 +78,10 @@ export default function AdminPosPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error || "Redeem failed");
+      setError(data.error || "Nu am putut folosi recompensa");
       return;
     }
-    setMessage(`Redeem: ${data.reward.title} pentru ${data.guest.name}. Sold: ${data.guest.points}`);
+    setMessage(`Recompensă: ${data.reward.title} pentru ${data.guest.name}. Sold: ${data.guest.points}`);
     setQrToken("");
     refresh();
   }
@@ -110,7 +110,7 @@ export default function AdminPosPage() {
       <div>
         <h1 className="display text-4xl">POS / Puncte</h1>
         <p className="mt-2 text-sm text-[#b7c7b6]">
-          Atașează puncte la nota POS sau redeem promoții pentru clienți.
+          Atașează puncte la nota POS sau folosește o recompensă (scazi puncte, clientul primește oferta).
         </p>
       </div>
 
@@ -132,7 +132,7 @@ export default function AdminPosPage() {
           className={`btn flex-1 ${mode === "redeem" ? "btn-accent" : "btn-ghost border-white/20 text-white"}`}
           onClick={() => setMode("redeem")}
         >
-          Redeem
+          Folosește recompensă
         </button>
       </div>
 
@@ -186,7 +186,10 @@ export default function AdminPosPage() {
         </section>
       ) : (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Redeem promo</h2>
+          <h2 className="text-lg font-semibold">Folosește recompensă</h2>
+          <p className="text-sm text-[#b7c7b6]">
+            Clientul a strâns puncte pe card — aici le scazi și îi aplici oferta (ex. băutură, desert).
+          </p>
           <select
             className="w-full rounded-2xl border border-white/15 bg-[#0f281c] px-3 py-3"
             value={rewardId}
@@ -212,7 +215,7 @@ export default function AdminPosPage() {
       </label>
 
       <button type="button" className="btn btn-accent w-full" onClick={mode === "attach" ? attach : redeem}>
-        {mode === "attach" ? "Confirmă puncte" : "Confirmă redeem"}
+        {mode === "attach" ? "Confirmă puncte" : "Confirmă recompensa"}
       </button>
 
       {message ? <p className="rounded-xl bg-[var(--accent)]/20 px-4 py-3 text-[var(--accent)]">{message}</p> : null}

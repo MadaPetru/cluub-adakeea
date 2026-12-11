@@ -9,6 +9,7 @@ export const dictionaries = {
     brand: "Adakeea Grill",
     nav: {
       menu: "Meniu",
+      events: "Evenimente",
       contact: "Contact",
       loyalty: "Puncte",
       loyaltyFull: "Cardul meu",
@@ -36,6 +37,11 @@ export const dictionaries = {
       lead: "Grill autentic, meniul zilei și puncte când treci pe la noi.",
       ctaMenu: "Meniul zilei",
       ctaLoyalty: "Cardul meu",
+      menuEyebrow: "Astăzi",
+      menuTitle: "Meniul zilei",
+      menuLead: "Swipe sau săgeți — vezi rapid felurile și prețul.",
+      eventsTitle: "Ce urmează",
+      eventsLead: "Meciuri, seri speciale și program — te așteptăm deschis.",
       qrEyebrow: "La casă",
       qrTitle: "Arată QR-ul rapid",
       qrLead: "Autentifică-te o dată, apoi arată codul la plată — fără să cauți în meniu.",
@@ -55,7 +61,15 @@ export const dictionaries = {
     menu: {
       eyebrow: "Adakeea Grill",
       title: "Meniul zilei",
+      carouselLead: "Derulează carouselul pentru meniurile recente.",
       empty: "Meniul zilei va apărea aici când este publicat din panoul Admin.",
+    },
+    events: {
+      eyebrow: "Program",
+      title: "Evenimente",
+      lead: "Meciuri, karaoke și seri speciale la Adakeea Grill.",
+      empty: "Nu sunt evenimente anunțate momentan.",
+      viewAll: "Toate evenimentele",
     },
     contact: {
       eyebrow: "Ne găsești",
@@ -101,6 +115,7 @@ export const dictionaries = {
     brand: "Adakeea Grill",
     nav: {
       menu: "Menu",
+      events: "Events",
       contact: "Contact",
       loyalty: "Rewards",
       loyaltyFull: "My rewards card",
@@ -128,6 +143,11 @@ export const dictionaries = {
       lead: "Authentic grill, today's menu, and rewards points when you visit.",
       ctaMenu: "Today's menu",
       ctaLoyalty: "My rewards card",
+      menuEyebrow: "Today",
+      menuTitle: "Today's menu",
+      menuLead: "Swipe or use arrows — courses and prices at a glance.",
+      eventsTitle: "What's on",
+      eventsLead: "Match nights, special evenings — we'll be open for you.",
       qrEyebrow: "At the counter",
       qrTitle: "Show your QR fast",
       qrLead: "Sign in once, then show your code at checkout — no digging through menus.",
@@ -147,7 +167,15 @@ export const dictionaries = {
     menu: {
       eyebrow: "Adakeea Grill",
       title: "Today's menu",
+      carouselLead: "Swipe the carousel for recent menus.",
       empty: "Today's menu will appear here when published from Admin.",
+    },
+    events: {
+      eyebrow: "Schedule",
+      title: "Events",
+      lead: "Match nights, karaoke and special evenings at Adakeea Grill.",
+      empty: "No events announced right now.",
+      viewAll: "All events",
     },
     contact: {
       eyebrow: "Find us",

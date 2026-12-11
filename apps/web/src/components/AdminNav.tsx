@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 const items: { href: string; label: string; entitlement: Entitlement }[] = [
   { href: "/admin", label: "Dashboard", entitlement: ENTITLEMENTS.STATS_VIEW },
   { href: "/admin/menus", label: "Meniuri", entitlement: ENTITLEMENTS.MENU_MANAGE },
+  { href: "/admin/events", label: "Evenimente", entitlement: ENTITLEMENTS.EVENTS_MANAGE },
   { href: "/admin/pos", label: "POS / Puncte", entitlement: ENTITLEMENTS.POS_OPERATE },
   { href: "/admin/users", label: "Utilizatori", entitlement: ENTITLEMENTS.USERS_MANAGE },
   { href: "/admin/messages", label: "Mesaje", entitlement: ENTITLEMENTS.MESSAGES_MANAGE },

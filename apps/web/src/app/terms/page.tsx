@@ -15,7 +15,7 @@ export default function TermsPage() {
       <h2 className="display text-xl text-[var(--ink)]">2. Club Adakeea</h2>
       <p>
         Punctele se acordă conform regulilor publicate (ex. puncte pe RON cheltuit) și pot fi
-        modificate. Redeem-urile se validează la locație. Punctele nu au valoare monetară
+        modificate. Recompensele se validează la locație. Punctele nu au valoare monetară
         transferabilă.
       </p>
       <h2 className="display text-xl text-[var(--ink)]">3. Conținut</h2>

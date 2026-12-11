@@ -37,6 +37,7 @@ export function SiteFooter() {
           <div className="site-footer__col">
             <p className="site-footer__col-title">{t.footer.explore}</p>
             <Link href="/menu">{t.nav.menu}</Link>
+            <Link href="/events">{t.nav.events}</Link>
             <Link href="/club">{t.nav.loyalty}</Link>
             <Link href="/contact">{t.nav.contact}</Link>
           </div>

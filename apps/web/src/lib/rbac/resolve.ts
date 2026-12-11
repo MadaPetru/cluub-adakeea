@@ -20,14 +20,21 @@ async function ensureSeeded() {
   if (seedPromise) return seedPromise;
   seedPromise = (async () => {
     const count = await prisma.roleEntitlement.count();
-    if (count > 0) return;
-    const rows = APP_ROLES.flatMap((role) =>
-      DEFAULT_ROLE_ENTITLEMENTS[role].map((entitlementId) => ({
-        roleId: role,
-        entitlementId,
-      })),
-    );
-    await prisma.roleEntitlement.createMany({ data: rows, skipDuplicates: true });
+    if (count === 0) {
+      const rows = APP_ROLES.flatMap((role) =>
+        DEFAULT_ROLE_ENTITLEMENTS[role].map((entitlementId) => ({
+          roleId: role,
+          entitlementId,
+        })),
+      );
+      await prisma.roleEntitlement.createMany({ data: rows, skipDuplicates: true });
+      return;
+    }
+    // Soft-add new catalog entitlements for ADMIN (does not restore removed ones except new keys).
+    await prisma.roleEntitlement.createMany({
+      data: [{ roleId: "ADMIN", entitlementId: ENTITLEMENTS.EVENTS_MANAGE }],
+      skipDuplicates: true,
+    });
   })().finally(() => {
     seedPromise = null;
   });

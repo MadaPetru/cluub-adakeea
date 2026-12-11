@@ -154,8 +154,24 @@ model SocialShareLog {
   id         String   @id @default(cuid())
   provider   String
   menuId     String?
+  eventId    String?
   externalId String?
   status     String
   detail     String   @default("")
   createdAt  DateTime @default(now())
+}
+
+/// Restaurant events (match night, karaoke, special evenings).
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  description String    @default("")
+  /// Optional venue note; empty = restaurant address.
+  location    String    @default("")
+  startsAt    DateTime
+  endsAt      DateTime?
+  published   Boolean   @default(true)
+  imageUrl    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }

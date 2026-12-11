@@ -607,3 +607,220 @@ img {
     box-shadow: 0 0 0 12px rgba(162, 217, 76, 0);
   }
 }
+
+/* —— Menu carousel —— */
+.menu-carousel__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.menu-carousel__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.menu-carousel__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(20, 53, 40, 0.22);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.menu-carousel__dot.is-active {
+  width: 1.35rem;
+  background: var(--brand);
+}
+
+.menu-carousel__arrows {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.menu-carousel__arrow {
+  min-width: 2.5rem;
+  padding-inline: 0.65rem;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.menu-carousel__track {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.menu-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.menu-carousel__slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.25rem 1.5rem;
+}
+
+.menu-carousel__slide-head {
+  margin-bottom: 0.85rem;
+}
+
+.menu-carousel__slide-title {
+  margin: 0;
+  font-size: clamp(1.55rem, 4vw, 2.1rem);
+  color: var(--brand);
+  line-height: 1.1;
+}
+
+.menu-carousel__slide-date {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-transform: capitalize;
+}
+
+.menu-carousel__price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0 0 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(162, 217, 76, 0.22);
+  color: var(--accent-ink);
+  font-weight: 750;
+  font-size: 1.05rem;
+}
+
+.menu-carousel__price span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.menu-carousel__body {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.menu-carousel__course + .menu-carousel__course {
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.menu-carousel__course-title {
+  margin: 0 0 0.65rem;
+  font-size: 1.15rem;
+  color: var(--brand);
+}
+
+.menu-carousel__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.menu-carousel__items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.menu-carousel__item-name {
+  margin: 0;
+  font-weight: 650;
+}
+
+.menu-carousel__item-desc {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.menu-carousel__item-price {
+  margin: 0;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--brand);
+}
+
+.menu-carousel__more {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.menu-carousel--compact .menu-carousel__slide {
+  padding: 1.15rem 1.1rem 1.25rem;
+}
+
+.menu-carousel--compact .menu-carousel__slide-title {
+  font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+}
+
+/* —— Events list —— */
+.events-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.events-list__card {
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.2rem 1.25rem;
+}
+
+.events-list__when {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--flame);
+}
+
+.events-list__title {
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  color: var(--brand);
+  line-height: 1.15;
+}
+
+.events-list__loc {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.events-list__desc {
+  margin: 0.65rem 0 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  font-size: 0.95rem;
+}
+
+.events-list--compact .events-list__card {
+  padding: 1rem 1.05rem;
+}
