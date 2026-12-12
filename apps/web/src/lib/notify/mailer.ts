@@ -2,18 +2,38 @@ import { Resend } from "resend";
 import nodemailer from "nodemailer";
 
 export type SendEmailInput = {
-  to: string;
+  /** Primary visible recipient(s). For BCC broadcasts, usually the from mailbox. */
+  to: string | string[];
+  /** Hidden recipients — each other cannot see who else got the mail. */
+  bcc?: string | string[];
   subject: string;
   html: string;
   text?: string;
 };
 
-function fromAddress() {
-  return process.env.EMAIL_FROM || process.env.RESEND_FROM || "Adakeea Grill <onboarding@resend.dev>";
+/** Display name + address used as From (must be a Resend-verified sender/domain). */
+export function fromAddress() {
+  return (
+    process.env.EMAIL_FROM?.trim() ||
+    process.env.RESEND_FROM?.trim() ||
+    "Adakeea Grill <mada.petru@digitalexplorer.ro>"
+  );
+}
+
+/** Bare email from From header, e.g. for To-on-archive / BCC campaigns. */
+export function fromEmailOnly() {
+  const raw = fromAddress();
+  const match = raw.match(/<([^>]+)>/);
+  return (match?.[1] || raw).trim();
 }
 
 function resendKey() {
   return process.env.RESEND_API_KEY?.trim() || "";
+}
+
+function asList(value?: string | string[]) {
+  if (!value) return [] as string[];
+  return (Array.isArray(value) ? value : [value]).map((v) => v.trim()).filter(Boolean);
 }
 
 /** Prefer Resend HTTP API; fall back to Resend SMTP if RESEND_USE_SMTP=true. */
@@ -23,14 +43,22 @@ export async function sendEmail(input: SendEmailInput) {
     return { ok: false as const, skipped: true as const, detail: "RESEND_API_KEY lipsește" };
   }
 
+  const to = asList(input.to);
+  const bcc = asList(input.bcc);
+  if (!to.length && !bcc.length) {
+    return { ok: false as const, skipped: false as const, detail: "Niciun destinatar" };
+  }
+
   if (process.env.RESEND_USE_SMTP === "true") {
-    return sendViaSmtp(input, key);
+    return sendViaSmtp({ ...input, to, bcc }, key);
   }
 
   const resend = new Resend(key);
   const result = await resend.emails.send({
     from: fromAddress(),
-    to: input.to,
+    // Resend requires at least one `to`; for BCC blasts we archive to the from mailbox.
+    to: to.length ? to : [fromEmailOnly()],
+    bcc: bcc.length ? bcc : undefined,
     subject: input.subject,
     html: input.html,
     text: input.text,
@@ -43,7 +71,10 @@ export async function sendEmail(input: SendEmailInput) {
   return { ok: true as const, skipped: false as const, id: result.data?.id };
 }
 
-async function sendViaSmtp(input: SendEmailInput, apiKey: string) {
+async function sendViaSmtp(
+  input: { to: string[]; bcc: string[]; subject: string; html: string; text?: string },
+  apiKey: string,
+) {
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST || "smtp.resend.com",
     port: Number(process.env.SMTP_PORT || 465),
@@ -57,7 +88,8 @@ async function sendViaSmtp(input: SendEmailInput, apiKey: string) {
   try {
     const info = await transporter.sendMail({
       from: fromAddress(),
-      to: input.to,
+      to: input.to.length ? input.to.join(", ") : fromEmailOnly(),
+      bcc: input.bcc.length ? input.bcc.join(", ") : undefined,
       subject: input.subject,
       html: input.html,
       text: input.text,

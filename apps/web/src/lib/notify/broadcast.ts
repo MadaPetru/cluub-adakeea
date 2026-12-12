@@ -6,22 +6,58 @@ import {
   formatMenuText,
   menuTemplateVars,
 } from "@/lib/notify/format-blocks";
-import { isMailConfigured, sendEmail } from "@/lib/notify/mailer";
+import { fromEmailOnly, isMailConfigured, sendEmail } from "@/lib/notify/mailer";
 import { sendPushToDevices } from "@/lib/notify/push";
 import { getEmailTemplate } from "@/lib/notify/templates";
 import { EMAIL_TEMPLATE_KEYS } from "@/lib/notify/template-keys";
 import { SITE_NAME } from "@/lib/site";
 
-const BATCH = 20;
+/** Resend-friendly BCC batch size (keeps other recipients hidden). */
+const BCC_BATCH = 40;
 
 type MenuPayload = Parameters<typeof menuTemplateVars>[0];
 type EventPayload = Parameters<typeof eventTemplateVars>[0];
 
-async function chunked<T>(items: T[], size: number, fn: (item: T) => Promise<void>) {
-  for (let i = 0; i < items.length; i += size) {
-    const slice = items.slice(i, i + size);
-    await Promise.all(slice.map((item) => fn(item)));
+function uniqueEmails(users: Array<{ email: string }>) {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const u of users) {
+    const email = u.email.trim().toLowerCase();
+    if (!email || seen.has(email)) continue;
+    seen.add(email);
+    out.push(u.email.trim());
   }
+  return out;
+}
+
+async function sendBccBatches(input: {
+  recipients: string[];
+  subject: string;
+  html: string;
+  text: string;
+}) {
+  let emailSent = 0;
+  let emailFailed = 0;
+  let emailDetail = "";
+
+  for (let i = 0; i < input.recipients.length; i += BCC_BATCH) {
+    const bcc = input.recipients.slice(i, i + BCC_BATCH);
+    const result = await sendEmail({
+      // Visible To = sender archive copy; all guests go in BCC (hidden from each other).
+      to: fromEmailOnly(),
+      bcc,
+      subject: input.subject,
+      html: input.html,
+      text: input.text,
+    });
+    if (result.ok) emailSent += bcc.length;
+    else {
+      emailFailed += bcc.length;
+      if (!emailDetail && "detail" in result) emailDetail = result.detail || "";
+    }
+  }
+
+  return { emailSent, emailFailed, emailDetail };
 }
 
 export async function broadcastMenuCreated(menu: MenuPayload & { id?: string }) {
@@ -32,6 +68,7 @@ export async function broadcastMenuCreated(menu: MenuPayload & { id?: string }) 
     where: { emailOptIn: true, email: { not: "" } },
     select: { id: true, email: true, name: true },
   });
+  const recipients = uniqueEmails(users);
 
   let emailSent = 0;
   let emailFailed = 0;
@@ -48,22 +85,27 @@ export async function broadcastMenuCreated(menu: MenuPayload & { id?: string }) 
         detail: emailDetail,
       },
     });
-  } else {
-    await chunked(users, BATCH, async (user) => {
-      const vars = menuTemplateVars(menu, {
-        restaurantName,
-        guestName: user.name || null,
-      });
-      const subject = applyPlaceholders(template.subject, vars);
-      const html = applyPlaceholders(template.htmlBody, vars);
-      const text = `${subject}\n\n${formatMenuText(menu)}\n\n${vars.menu_url}`;
-      const result = await sendEmail({ to: user.email, subject, html, text });
-      if (result.ok) emailSent += 1;
-      else {
-        emailFailed += 1;
-        if (!emailDetail && "detail" in result) emailDetail = result.detail || "";
-      }
+  } else if (!recipients.length) {
+    emailDetail = "Niciun destinatar cu emailOptIn";
+    await prisma.notificationLog.create({
+      data: {
+        channel: "email",
+        kind: EMAIL_TEMPLATE_KEYS.MENU_CREATED,
+        refId: menu.id,
+        status: "skipped",
+        detail: emailDetail,
+      },
     });
+  } else {
+    // One shared body for BCC (no per-recipient name — privacy over personalization).
+    const vars = menuTemplateVars(menu, { restaurantName, guestName: null });
+    const subject = applyPlaceholders(template.subject, vars);
+    const html = applyPlaceholders(template.htmlBody, vars);
+    const text = `${subject}\n\n${formatMenuText(menu)}\n\n${vars.menu_url}`;
+    const result = await sendBccBatches({ recipients, subject, html, text });
+    emailSent = result.emailSent;
+    emailFailed = result.emailFailed;
+    emailDetail = result.emailDetail;
 
     await prisma.notificationLog.create({
       data: {
@@ -99,7 +141,7 @@ export async function broadcastMenuCreated(menu: MenuPayload & { id?: string }) 
     email: {
       sent: emailSent,
       failed: emailFailed,
-      recipients: users.length,
+      recipients: recipients.length,
       detail: emailDetail || undefined,
       configured: isMailConfigured(),
     },
@@ -115,6 +157,7 @@ export async function broadcastEventCreated(event: EventPayload & { id?: string 
     where: { emailOptIn: true, email: { not: "" } },
     select: { id: true, email: true, name: true },
   });
+  const recipients = uniqueEmails(users);
 
   let emailSent = 0;
   let emailFailed = 0;
@@ -131,23 +174,30 @@ export async function broadcastEventCreated(event: EventPayload & { id?: string 
         detail: emailDetail,
       },
     });
-  } else {
-    await chunked(users, BATCH, async (user) => {
-      const vars = eventTemplateVars(event, {
-        restaurantName,
-        fallbackLocation: restaurant?.address,
-        guestName: user.name || null,
-      });
-      const subject = applyPlaceholders(template.subject, vars);
-      const html = applyPlaceholders(template.htmlBody, vars);
-      const text = `${subject}\n\n${formatEventText(event, restaurant?.address)}\n\n${vars.event_url}`;
-      const result = await sendEmail({ to: user.email, subject, html, text });
-      if (result.ok) emailSent += 1;
-      else {
-        emailFailed += 1;
-        if (!emailDetail && "detail" in result) emailDetail = result.detail || "";
-      }
+  } else if (!recipients.length) {
+    emailDetail = "Niciun destinatar cu emailOptIn";
+    await prisma.notificationLog.create({
+      data: {
+        channel: "email",
+        kind: EMAIL_TEMPLATE_KEYS.EVENT_CREATED,
+        refId: event.id,
+        status: "skipped",
+        detail: emailDetail,
+      },
     });
+  } else {
+    const vars = eventTemplateVars(event, {
+      restaurantName,
+      fallbackLocation: restaurant?.address,
+      guestName: null,
+    });
+    const subject = applyPlaceholders(template.subject, vars);
+    const html = applyPlaceholders(template.htmlBody, vars);
+    const text = `${subject}\n\n${formatEventText(event, restaurant?.address)}\n\n${vars.event_url}`;
+    const result = await sendBccBatches({ recipients, subject, html, text });
+    emailSent = result.emailSent;
+    emailFailed = result.emailFailed;
+    emailDetail = result.emailDetail;
 
     await prisma.notificationLog.create({
       data: {
@@ -190,7 +240,7 @@ export async function broadcastEventCreated(event: EventPayload & { id?: string 
     email: {
       sent: emailSent,
       failed: emailFailed,
-      recipients: users.length,
+      recipients: recipients.length,
       detail: emailDetail || undefined,
       configured: isMailConfigured(),
     },

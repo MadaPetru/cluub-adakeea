@@ -309,7 +309,7 @@ export default function AdminEmailTemplatesPage() {
                 </p>
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">Către</span>
-                  <span className="font-semibold">Ana (exemplu)</span>
+                  <span className="font-semibold">utilizatori (BCC, ascunși între ei)</span>
                 </p>
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">Subiect</span>
