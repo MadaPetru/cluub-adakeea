@@ -305,7 +305,7 @@ export default function AdminEmailTemplatesPage() {
               <div className="space-y-2 border-b border-black/8 bg-[#fafcf8] px-4 py-3 text-sm">
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">De la</span>
-                  <span className="font-semibold">{mailFrom || "restaurant@adakeea.ro"}</span>
+                  <span className="font-semibold">{mailFrom || "hello@adakeea.digitalexplorer.ro"}</span>
                 </p>
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">Către</span>

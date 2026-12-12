@@ -27,7 +27,7 @@ async function main() {
       address: "DN76 4, Hidișelu de Jos, Bihor",
       phone: "+40 700 000 000",
       whatsapp: "+40700000000",
-      email: "hello@adakeea.ro",
+      email: "hello@adakeea.digitalexplorer.ro",
       hours: "Luni–Duminică 12:00–23:00",
       mapLat: 46.940421,
       mapLng: 22.03521,

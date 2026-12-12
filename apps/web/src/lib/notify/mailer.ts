@@ -16,8 +16,7 @@ export function fromAddress() {
   return (
     process.env.EMAIL_FROM?.trim() ||
     process.env.RESEND_FROM?.trim() ||
-    // Works without a verified domain; replace with hello@your-domain after Resend domain verify.
-    "Adakeea Grill <onboarding@resend.dev>"
+    "Adakeea Grill <hello@adakeea.digitalexplorer.ro>"
   );
 }
 
