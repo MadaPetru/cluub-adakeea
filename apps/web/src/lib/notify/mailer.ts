@@ -11,12 +11,24 @@ export type SendEmailInput = {
   text?: string;
 };
 
-/** Display name + address used as From (must be a Resend-verified sender/domain). */
+/**
+ * From must be a Resend-allowed sender.
+ * Without a verified domain, use onboarding@resend.dev.
+ */
 export function fromAddress() {
   return (
     process.env.EMAIL_FROM?.trim() ||
     process.env.RESEND_FROM?.trim() ||
-    "Adakeea Grill <hello@adakeea.digitalexplorer.ro>"
+    "Adakeea Grill <onboarding@resend.dev>"
+  );
+}
+
+/** Where guests land when they hit Reply (can be your personal inbox). */
+export function replyToAddress() {
+  return (
+    process.env.EMAIL_REPLY_TO?.trim() ||
+    process.env.REPLY_TO?.trim() ||
+    "mada.petru@digitalexplorer.ro"
   );
 }
 
@@ -49,8 +61,10 @@ export async function sendEmail(input: SendEmailInput) {
     return { ok: false as const, skipped: false as const, detail: "Niciun destinatar" };
   }
 
+  const replyTo = replyToAddress();
+
   if (process.env.RESEND_USE_SMTP === "true") {
-    return sendViaSmtp({ ...input, to, bcc }, key);
+    return sendViaSmtp({ ...input, to, bcc, replyTo }, key);
   }
 
   const resend = new Resend(key);
@@ -59,6 +73,7 @@ export async function sendEmail(input: SendEmailInput) {
     // Resend requires at least one `to`; for BCC blasts we archive to the from mailbox.
     to: to.length ? to : [fromEmailOnly()],
     bcc: bcc.length ? bcc : undefined,
+    replyTo,
     subject: input.subject,
     html: input.html,
     text: input.text,
@@ -72,7 +87,14 @@ export async function sendEmail(input: SendEmailInput) {
 }
 
 async function sendViaSmtp(
-  input: { to: string[]; bcc: string[]; subject: string; html: string; text?: string },
+  input: {
+    to: string[];
+    bcc: string[];
+    replyTo: string;
+    subject: string;
+    html: string;
+    text?: string;
+  },
   apiKey: string,
 ) {
   const transporter = nodemailer.createTransport({
@@ -90,6 +112,7 @@ async function sendViaSmtp(
       from: fromAddress(),
       to: input.to.length ? input.to.join(", ") : fromEmailOnly(),
       bcc: input.bcc.length ? input.bcc.join(", ") : undefined,
+      replyTo: input.replyTo,
       subject: input.subject,
       html: input.html,
       text: input.text,

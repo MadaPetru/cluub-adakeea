@@ -66,6 +66,7 @@ export default function AdminEmailTemplatesPage() {
   const [error, setError] = useState("");
   const [mailConfigured, setMailConfigured] = useState(false);
   const [mailFrom, setMailFrom] = useState<string | null>(null);
+  const [mailReplyTo, setMailReplyTo] = useState<string | null>(null);
   const [pushConfigured, setPushConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -78,6 +79,7 @@ export default function AdminEmailTemplatesPage() {
         setPreview(d.preview ?? {});
         setMailConfigured(!!d.mail?.configured);
         setMailFrom(d.mail?.from ?? null);
+        setMailReplyTo(d.mail?.replyTo ?? null);
         setPushConfigured(!!d.push?.configured);
         const first = (d.templates?.[0]?.id as TemplateId) || "MENU_CREATED";
         setActiveId(first);
@@ -162,7 +164,9 @@ export default function AdminEmailTemplatesPage() {
           <p className="mt-2 text-[#d7e2d6]">
             {mailConfigured ? (
               <>
-                Configurat{mailFrom ? ` · expeditor: ${mailFrom}` : ""}. Cheia vine din{" "}
+                Configurat
+                {mailFrom ? ` · From: ${mailFrom}` : ""}
+                {mailReplyTo ? ` · Reply-To: ${mailReplyTo}` : ""}. Cheia vine din{" "}
                 <code>RESEND_API_KEY</code>.
               </>
             ) : (
@@ -305,7 +309,11 @@ export default function AdminEmailTemplatesPage() {
               <div className="space-y-2 border-b border-black/8 bg-[#fafcf8] px-4 py-3 text-sm">
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">De la</span>
-                  <span className="font-semibold">{mailFrom || "hello@adakeea.digitalexplorer.ro"}</span>
+                  <span className="font-semibold">{mailFrom || "Adakeea Grill <onboarding@resend.dev>"}</span>
+                </p>
+                <p>
+                  <span className="inline-block w-16 text-[#6a7c70]">Reply</span>
+                  <span className="font-semibold">{mailReplyTo || "mada.petru@digitalexplorer.ro"}</span>
                 </p>
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">Către</span>

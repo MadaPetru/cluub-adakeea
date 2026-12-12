@@ -30,6 +30,7 @@ export async function GET() {
     mail: {
       configured: isMailConfigured(),
       from: process.env.EMAIL_FROM || process.env.RESEND_FROM || null,
+      replyTo: process.env.EMAIL_REPLY_TO || process.env.REPLY_TO || "mada.petru@digitalexplorer.ro",
       smtp: process.env.RESEND_USE_SMTP === "true",
     },
     push: {
