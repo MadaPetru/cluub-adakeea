@@ -67,6 +67,7 @@ export default function AdminMenusPage() {
   const [social, setSocial] = useState<SocialStatus | null>(null);
   const [historyQuery, setHistoryQuery] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
 
   const todayLabel = new Date().toLocaleDateString("ro-RO", {
     day: "numeric",
@@ -172,41 +173,53 @@ export default function AdminMenusPage() {
       return;
     }
 
-    const res = await fetch("/api/menu", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title,
-        body,
-        menuPrice: parsedMenuPrice,
-        courses: payloadCourses,
-        share: { facebook: shareFacebook, notify: notifyUsers },
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Publicare eșuată");
-      return;
-    }
-    let msg = "Meniul a fost publicat.";
-    const fb = data.social?.facebook;
-    if (shareFacebook && fb) {
-      if (fb.ok) msg += ` Postat pe Facebook (${fb.pageName}).`;
-      else if (fb.status === "skipped") msg += ` Facebook: ${fb.detail}`;
-      else msg += ` Facebook eșuat: ${fb.detail}`;
-    }
-    if (notifyUsers && data.notify?.email) {
-      const e = data.notify.email;
-      if (!e.configured) msg += " Email: configurează RESEND_API_KEY.";
-      else msg += ` Email: ${e.sent}/${e.recipients} trimise.`;
-      if (data.notify.push && !data.notify.push.skipped) {
-        msg += ` Push: ${data.notify.push.sent} trimise.`;
+    setPublishing(true);
+    try {
+      const res = await fetch("/api/menu", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          body,
+          menuPrice: parsedMenuPrice,
+          courses: payloadCourses,
+          share: { facebook: shareFacebook, notify: notifyUsers },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Publicare eșuată");
+        return;
       }
+      let msg = "Meniul a fost publicat.";
+      const fb = data.social?.facebook;
+      if (shareFacebook && fb) {
+        if (fb.ok) msg += ` Postat pe Facebook (${fb.pageName}).`;
+        else if (fb.status === "skipped") msg += ` Facebook: ${fb.detail}`;
+        else msg += ` Facebook eșuat: ${fb.detail}`;
+      }
+      if (notifyUsers && data.notify?.email) {
+        const mail = data.notify.email;
+        if (!mail.configured) {
+          msg += " Email: lipsește RESEND_API_KEY pe Vercel (Settings → Environment Variables → Redeploy).";
+        } else if (mail.detail && !mail.sent) {
+          msg += ` Email: ${mail.detail}`;
+        } else {
+          msg += ` Email: ${mail.sent}/${mail.recipients} trimise (BCC).`;
+        }
+        if (data.notify.push && !data.notify.push.skipped) {
+          msg += ` Push: ${data.notify.push.sent} trimise.`;
+        }
+      }
+      setMessage(msg);
+      setMenuPrice("");
+      setCourses([emptyCourse("Felul 1"), emptyCourse("Felul 2")]);
+      loadHistory();
+    } catch {
+      setError("Publicare eșuată — reîncearcă.");
+    } finally {
+      setPublishing(false);
     }
-    setMessage(msg);
-    setMenuPrice("");
-    setCourses([emptyCourse("Felul 1"), emptyCourse("Felul 2")]);
-    loadHistory();
   }
 
   function coursesFromMenu(menu: MenuRow): { title: string; items: MenuItemRow[] }[] {
@@ -358,13 +371,14 @@ export default function AdminMenusPage() {
             ))}
           </div>
 
-          <fieldset className="space-y-3 rounded-xl border border-white/10 p-4">
+          <fieldset className="space-y-3 rounded-xl border border-white/10 p-4" disabled={publishing}>
             <legend className="px-1 text-sm font-semibold text-[#b7c7b6]">Notificări & social</legend>
             <label className="flex items-start gap-3 text-sm">
               <input
                 type="checkbox"
                 className="mt-1"
                 checked={notifyUsers}
+                disabled={publishing}
                 onChange={(e) => setNotifyUsers(e.target.checked)}
               />
               <span>
@@ -379,7 +393,7 @@ export default function AdminMenusPage() {
                 type="checkbox"
                 className="mt-1"
                 checked={shareFacebook}
-                disabled={!social?.facebook?.connected}
+                disabled={publishing || !social?.facebook?.connected}
                 onChange={(e) => setShareFacebook(e.target.checked)}
               />
               <span>
@@ -397,9 +411,26 @@ export default function AdminMenusPage() {
             </label>
           </fieldset>
 
-          <button className="btn btn-accent" type="submit">
-            Publică meniul
+          <button className="btn btn-accent" type="submit" disabled={publishing}>
+            {publishing ? "Se publică…" : "Publică meniul"}
           </button>
+          {publishing ? (
+            <div
+              className="flex items-center gap-3 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-4 py-3 text-sm text-[#eef4ea]"
+              role="status"
+              aria-live="polite"
+            >
+              <span
+                className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent"
+                aria-hidden
+              />
+              <span>
+                Se publică meniul
+                {notifyUsers ? " și se trimit emailurile / push" : ""}
+                {shareFacebook ? " (+ Facebook)" : ""}. Poate dura câteva secunde…
+              </span>
+            </div>
+          ) : null}
           {message ? <p className="text-sm text-[var(--accent)]">{message}</p> : null}
           {error ? <p className="text-sm text-red-300">{error}</p> : null}
         </form>
