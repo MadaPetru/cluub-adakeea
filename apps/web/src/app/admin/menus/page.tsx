@@ -202,8 +202,8 @@ export default function AdminMenusPage() {
         const mail = data.notify.email;
         if (!mail.configured) {
           msg += " Email: lipsește RESEND_API_KEY pe Vercel (Settings → Environment Variables → Redeploy).";
-        } else if (mail.detail && !mail.sent) {
-          msg += ` Email: ${mail.detail}`;
+        } else if (!mail.sent) {
+          msg += ` Email: 0/${mail.recipients} — ${mail.detail || "trimitere eșuată"}`;
         } else {
           msg += ` Email: ${mail.sent}/${mail.recipients} trimise (BCC).`;
         }
