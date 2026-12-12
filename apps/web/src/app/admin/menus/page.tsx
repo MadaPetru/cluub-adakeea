@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 type MenuItemDraft = { name: string; description: string; price: string };
 type CourseDraft = { title: string; items: MenuItemDraft[] };
@@ -27,7 +28,7 @@ type MenuRow = {
   body: string;
   menuPrice: number | null;
   menuDate: string;
-  createdAt: string;
+  createdAt?: string;
   courses?: MenuCourseRow[];
   items: MenuItemRow[];
 };
@@ -68,6 +69,7 @@ export default function AdminMenusPage() {
   const [historyQuery, setHistoryQuery] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<MenuRow | null>(null);
 
   const todayLabel = new Date().toLocaleDateString("ro-RO", {
     day: "numeric",
@@ -214,7 +216,11 @@ export default function AdminMenusPage() {
       setMessage(msg);
       setMenuPrice("");
       setCourses([emptyCourse("Felul 1"), emptyCourse("Felul 2")]);
-      loadHistory();
+      if (data.menu) {
+        setHistory((prev) => [data.menu as MenuRow, ...prev.filter((m) => m.id !== data.menu.id)]);
+        setSelected(data.menu as MenuRow);
+      }
+      await loadHistory(historyQuery);
     } catch {
       setError("Publicare eșuată — reîncearcă.");
     } finally {
@@ -248,20 +254,21 @@ export default function AdminMenusPage() {
   }
 
   async function deleteMenu(menu: MenuRow) {
-    if (!window.confirm(`Ștergi meniul „${menu.title}”?`)) return;
     setDeletingId(menu.id);
     setError("");
     setMessage("");
     const res = await fetch(`/api/menu?id=${encodeURIComponent(menu.id)}`, { method: "DELETE" });
     const data = await res.json().catch(() => ({}));
     setDeletingId(null);
+    setConfirmDelete(null);
     if (!res.ok) {
       setError(data.error || "Ștergere eșuată");
       return;
     }
     if (selected?.id === menu.id) setSelected(null);
+    setHistory((prev) => prev.filter((m) => m.id !== menu.id));
     setMessage("Meniul a fost șters.");
-    loadHistory(historyQuery);
+    await loadHistory(historyQuery);
   }
 
   return (
@@ -438,6 +445,7 @@ export default function AdminMenusPage() {
 
       <section>
         <h2 className="display text-2xl">Istoric</h2>
+        <p className="mt-1 text-sm text-[#9aaf99]">Cel mai recent e primul, cu oră de publicare.</p>
         <label className="mt-3 block text-sm font-semibold">
           Caută în istoric
           <input
@@ -447,30 +455,57 @@ export default function AdminMenusPage() {
             onChange={(e) => setHistoryQuery(e.target.value)}
           />
         </label>
-        <ul className="mt-4 space-y-2">
-          {history.map((menu) => {
+        <ul className="mt-4 space-y-3">
+          {history.map((menu, index) => {
             const courseCount = menu.courses?.length || 0;
             const itemCount =
               menu.courses?.reduce((n, c) => n + c.items.length, 0) || menu.items.length;
+            const isLatest = index === 0 && !historyQuery.trim();
+            const isSelected = selected?.id === menu.id;
             return (
-              <li key={menu.id}>
-                <button
-                  type="button"
-                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left hover:border-[var(--accent)]/40"
-                  onClick={() => setSelected(menu)}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-semibold">{menu.title}</p>
-                    <p className="text-xs text-[#9aaf99]">
-                      {new Date(menu.menuDate).toLocaleDateString("ro-RO")}
-                    </p>
+              <li
+                key={menu.id}
+                className={`rounded-2xl border px-4 py-3 ${
+                  isSelected
+                    ? "border-[var(--accent)] bg-[var(--accent)]/10"
+                    : "border-white/10 bg-white/5"
+                }`}
+              >
+                <button type="button" className="w-full text-left" onClick={() => setSelected(menu)}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold text-white">{menu.title}</p>
+                    {isLatest ? (
+                      <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
+                        Cel mai recent
+                      </span>
+                    ) : null}
                   </div>
+                  <p className="mt-1 text-xs text-[#9aaf99]">
+                    Publicat {new Date(menu.createdAt || menu.menuDate).toLocaleString("ro-RO")}
+                  </p>
                   <p className="mt-1 text-sm text-[#b7c7b6]">
                     {courseCount ? `${courseCount} feluri · ` : ""}
                     {itemCount} produse
                     {menu.menuPrice != null ? ` · meniu ${menu.menuPrice.toFixed(2)} RON` : ""}
                   </p>
                 </button>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="rounded-full bg-[var(--accent)] px-3 py-1.5 text-sm font-semibold text-[var(--accent-ink)] hover:brightness-105"
+                    onClick={() => loadAsDraft(menu)}
+                  >
+                    Editează ca draft
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded-full bg-red-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-400"
+                    disabled={deletingId === menu.id}
+                    onClick={() => setConfirmDelete(menu)}
+                  >
+                    Șterge
+                  </button>
+                </div>
               </li>
             );
           })}
@@ -482,7 +517,9 @@ export default function AdminMenusPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="display text-xl">{selected.title}</h3>
-                <p className="text-xs text-[#9aaf99]">{new Date(selected.menuDate).toLocaleString("ro-RO")}</p>
+                <p className="text-xs text-[#9aaf99]">
+                  {new Date(selected.createdAt || selected.menuDate).toLocaleString("ro-RO")}
+                </p>
                 {selected.menuPrice != null ? (
                   <p className="mt-1 text-sm font-semibold text-[var(--accent)]">
                     Preț meniu: {selected.menuPrice.toFixed(2)} RON
@@ -513,27 +550,27 @@ export default function AdminMenusPage() {
                 </ul>
               </div>
             ))}
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn btn-ghost border-white/20 text-white"
-                onClick={() => loadAsDraft(selected)}
-              >
-                Folosește ca draft
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost border-red-400/40 text-red-300"
-                disabled={deletingId === selected.id}
-                onClick={() => deleteMenu(selected)}
-              >
-                {deletingId === selected.id ? "…" : "Șterge meniul"}
-              </button>
-            </div>
           </div>
         ) : null}
       </section>
+
+      <ConfirmDialog
+        open={!!confirmDelete}
+        title="Ștergi meniul?"
+        description={
+          confirmDelete
+            ? `Meniul „${confirmDelete.title}” va fi șters definitiv din istoric și de pe site.`
+            : undefined
+        }
+        confirmLabel="Șterge meniul"
+        cancelLabel="Anulează"
+        danger
+        busy={!!deletingId}
+        onCancel={() => (deletingId ? null : setConfirmDelete(null))}
+        onConfirm={() => {
+          if (confirmDelete) void deleteMenu(confirmDelete);
+        }}
+      />
     </div>
   );
 }

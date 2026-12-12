@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 type EventRow = {
   id: string;
@@ -38,6 +39,7 @@ export default function AdminEventsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<EventRow | null>(null);
 
   const load = useCallback(async (q = "") => {
     const res = await fetch(`/api/events?admin=1&q=${encodeURIComponent(q)}`).then((r) => r.json());
@@ -141,17 +143,17 @@ export default function AdminEventsPage() {
     else setError(fb?.detail || "Share Facebook eșuat");
   }
 
-  async function removeEvent(id: string, eventTitle: string) {
-    if (!window.confirm(`Ștergi evenimentul „${eventTitle}”?`)) return;
-    setBusyId(id);
-    const res = await fetch(`/api/events?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+  async function removeEvent(event: EventRow) {
+    setBusyId(event.id);
+    const res = await fetch(`/api/events?id=${encodeURIComponent(event.id)}`, { method: "DELETE" });
     setBusyId(null);
+    setConfirmDelete(null);
     if (!res.ok) {
       setError("Ștergere eșuată");
       return;
     }
     setMessage("Eveniment șters.");
-    load(query);
+    await load(query);
   }
 
   return (
@@ -294,7 +296,7 @@ export default function AdminEventsPage() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="btn btn-ghost border-white/20 px-3 py-1.5 text-sm text-white"
+                  className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/15 disabled:opacity-50"
                   disabled={!fbConnected || busyId === event.id}
                   onClick={() => shareToFacebook(event.id)}
                 >
@@ -302,9 +304,9 @@ export default function AdminEventsPage() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost border-red-400/40 px-3 py-1.5 text-sm text-red-300"
+                  className="rounded-full bg-red-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50"
                   disabled={busyId === event.id}
-                  onClick={() => removeEvent(event.id, event.title)}
+                  onClick={() => setConfirmDelete(event)}
                 >
                   Șterge
                 </button>
@@ -316,6 +318,24 @@ export default function AdminEventsPage() {
         {/* keep datetime helper referenced for draft edits later */}
         <span className="hidden">{toLocalInput(null)}</span>
       </section>
+
+      <ConfirmDialog
+        open={!!confirmDelete}
+        title="Ștergi evenimentul?"
+        description={
+          confirmDelete
+            ? `Evenimentul „${confirmDelete.title}” va fi șters definitiv.`
+            : undefined
+        }
+        confirmLabel="Șterge evenimentul"
+        cancelLabel="Anulează"
+        danger
+        busy={busyId === confirmDelete?.id}
+        onCancel={() => (busyId ? null : setConfirmDelete(null))}
+        onConfirm={() => {
+          if (confirmDelete) void removeEvent(confirmDelete);
+        }}
+      />
     </div>
   );
 }
