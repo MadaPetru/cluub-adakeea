@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ENTITLEMENTS } from "@/lib/rbac";
 import { requireAnyEntitlement } from "@/lib/rbac/access";
-import { isMailConfigured } from "@/lib/notify/mailer";
+import { isMailConfigured, mailTransportLabel, replyToAddress, fromAddress } from "@/lib/notify/mailer";
 import { buildEmailPreviewSamples } from "@/lib/notify/preview-samples";
 import { EMAIL_TEMPLATE_KEYS, EMAIL_TEMPLATE_META, type EmailTemplateKey } from "@/lib/notify/template-keys";
 import { ensureEmailTemplates, listEmailTemplates } from "@/lib/notify/templates";
@@ -29,9 +29,10 @@ export async function GET() {
     preview,
     mail: {
       configured: isMailConfigured(),
-      from: process.env.EMAIL_FROM || process.env.RESEND_FROM || null,
-      replyTo: process.env.EMAIL_REPLY_TO || process.env.REPLY_TO || "mada.petru@digitalexplorer.ro",
-      smtp: process.env.RESEND_USE_SMTP === "true",
+      transport: mailTransportLabel(),
+      from: fromAddress(),
+      replyTo: replyToAddress(),
+      smtp: mailTransportLabel() === "smtp",
     },
     push: {
       vapidPublicKey: getVapidPublicKey() || null,

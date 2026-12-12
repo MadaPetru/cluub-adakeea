@@ -11,36 +11,45 @@ export type SendEmailInput = {
   text?: string;
 };
 
+function smtpConfigured() {
+  return Boolean(
+    process.env.SMTP_HOST?.trim() &&
+      process.env.SMTP_USER?.trim() &&
+      process.env.SMTP_PASS?.trim(),
+  );
+}
+
+function resendKey() {
+  return process.env.RESEND_API_KEY?.trim() || "";
+}
+
 /**
- * From must be a Resend-allowed sender.
- * Without a verified domain, use onboarding@resend.dev.
+ * Prefer personal mailbox when using SMTP; Resend test sender otherwise.
  */
 export function fromAddress() {
   return (
     process.env.EMAIL_FROM?.trim() ||
     process.env.RESEND_FROM?.trim() ||
-    "Adakeea Grill <onboarding@resend.dev>"
+    (smtpConfigured()
+      ? `Adakeea Grill <${process.env.SMTP_USER!.trim()}>`
+      : "Adakeea Grill <onboarding@resend.dev>")
   );
 }
 
-/** Where guests land when they hit Reply (can be your personal inbox). */
+/** Where guests land when they hit Reply. */
 export function replyToAddress() {
   return (
     process.env.EMAIL_REPLY_TO?.trim() ||
     process.env.REPLY_TO?.trim() ||
-    "mada.petru@digitalexplorer.ro"
+    fromEmailOnly()
   );
 }
 
-/** Bare email from From header, e.g. for To-on-archive / BCC campaigns. */
+/** Bare email from From header. */
 export function fromEmailOnly() {
   const raw = fromAddress();
   const match = raw.match(/<([^>]+)>/);
   return (match?.[1] || raw).trim();
-}
-
-function resendKey() {
-  return process.env.RESEND_API_KEY?.trim() || "";
 }
 
 function asList(value?: string | string[]) {
@@ -48,11 +57,20 @@ function asList(value?: string | string[]) {
   return (Array.isArray(value) ? value : [value]).map((v) => v.trim()).filter(Boolean);
 }
 
-/** Prefer Resend HTTP API; fall back to Resend SMTP if RESEND_USE_SMTP=true. */
+export function isMailConfigured() {
+  return smtpConfigured() || Boolean(resendKey());
+}
+
+export function mailTransportLabel() {
+  if (smtpConfigured()) return "smtp";
+  if (resendKey()) return "resend";
+  return "none";
+}
+
+/** Prefer personal SMTP (Gmail / Workspace / Outlook); else Resend API. */
 export async function sendEmail(input: SendEmailInput) {
-  const key = resendKey();
-  if (!key) {
-    return { ok: false as const, skipped: true as const, detail: "RESEND_API_KEY lipsește" };
+  if (!isMailConfigured()) {
+    return { ok: false as const, skipped: true as const, detail: "SMTP sau RESEND_API_KEY lipsește" };
   }
 
   const to = asList(input.to);
@@ -63,14 +81,13 @@ export async function sendEmail(input: SendEmailInput) {
 
   const replyTo = replyToAddress();
 
-  if (process.env.RESEND_USE_SMTP === "true") {
-    return sendViaSmtp({ ...input, to, bcc, replyTo }, key);
+  if (smtpConfigured() || process.env.RESEND_USE_SMTP === "true") {
+    return sendViaSmtp({ ...input, to, bcc, replyTo });
   }
 
-  const resend = new Resend(key);
+  const resend = new Resend(resendKey());
   const result = await resend.emails.send({
     from: fromAddress(),
-    // Resend requires at least one `to`; for BCC blasts we archive to the from mailbox.
     to: to.length ? to : [fromEmailOnly()],
     bcc: bcc.length ? bcc : undefined,
     replyTo,
@@ -86,25 +103,37 @@ export async function sendEmail(input: SendEmailInput) {
   return { ok: true as const, skipped: false as const, id: result.data?.id };
 }
 
-async function sendViaSmtp(
-  input: {
-    to: string[];
-    bcc: string[];
-    replyTo: string;
-    subject: string;
-    html: string;
-    text?: string;
-  },
-  apiKey: string,
-) {
+async function sendViaSmtp(input: {
+  to: string[];
+  bcc: string[];
+  replyTo: string;
+  subject: string;
+  html: string;
+  text?: string;
+}) {
+  const host = process.env.SMTP_HOST?.trim() || "smtp.resend.com";
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure =
+    process.env.SMTP_SECURE === "true" ||
+    (process.env.SMTP_SECURE !== "false" && port === 465);
+  const user = process.env.SMTP_USER?.trim() || (smtpConfigured() ? "" : "resend");
+  const pass =
+    process.env.SMTP_PASS?.trim() ||
+    (process.env.RESEND_USE_SMTP === "true" ? resendKey() : "");
+
+  if (!user || !pass) {
+    return {
+      ok: false as const,
+      skipped: false as const,
+      detail: "SMTP_USER / SMTP_PASS incomplete",
+    };
+  }
+
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || "smtp.resend.com",
-    port: Number(process.env.SMTP_PORT || 465),
-    secure: process.env.SMTP_SECURE !== "false",
-    auth: {
-      user: process.env.SMTP_USER || "resend",
-      pass: apiKey,
-    },
+    host,
+    port,
+    secure,
+    auth: { user, pass },
   });
 
   try {
@@ -125,8 +154,4 @@ async function sendViaSmtp(
       detail: err instanceof Error ? err.message : "SMTP send failed",
     };
   }
-}
-
-export function isMailConfigured() {
-  return Boolean(resendKey());
 }

@@ -65,6 +65,7 @@ export default function AdminEmailTemplatesPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [mailConfigured, setMailConfigured] = useState(false);
+  const [mailTransport, setMailTransport] = useState<string>("none");
   const [mailFrom, setMailFrom] = useState<string | null>(null);
   const [mailReplyTo, setMailReplyTo] = useState<string | null>(null);
   const [pushConfigured, setPushConfigured] = useState(false);
@@ -78,6 +79,7 @@ export default function AdminEmailTemplatesPage() {
         setMeta(d.meta ?? {});
         setPreview(d.preview ?? {});
         setMailConfigured(!!d.mail?.configured);
+        setMailTransport(d.mail?.transport || "none");
         setMailFrom(d.mail?.from ?? null);
         setMailReplyTo(d.mail?.replyTo ?? null);
         setPushConfigured(!!d.push?.configured);
@@ -160,19 +162,18 @@ export default function AdminEmailTemplatesPage() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#9aaf99]">Email (Resend)</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#9aaf99]">Email</p>
           <p className="mt-2 text-[#d7e2d6]">
             {mailConfigured ? (
               <>
-                Configurat
+                Configurat ({mailTransport === "smtp" ? "SMTP personal" : "Resend"})
                 {mailFrom ? ` · From: ${mailFrom}` : ""}
-                {mailReplyTo ? ` · Reply-To: ${mailReplyTo}` : ""}. Cheia vine din{" "}
-                <code>RESEND_API_KEY</code>.
+                {mailReplyTo ? ` · Reply-To: ${mailReplyTo}` : ""}.
               </>
             ) : (
               <>
-                Lipsește <code>RESEND_API_KEY</code> (și opțional <code>EMAIL_FROM</code>). Pentru SMTP
-                Resend: <code>RESEND_USE_SMTP=true</code>.
+                Configurează SMTP (<code>SMTP_HOST</code> / <code>SMTP_USER</code> / <code>SMTP_PASS</code>) pe
+                Vercel, sau <code>RESEND_API_KEY</code> cu domeniu verificat.
               </>
             )}
           </p>

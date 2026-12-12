@@ -103,7 +103,8 @@ export default function AdminEventsPage() {
       if (notifyUsers && data.notify?.email) {
         const mail = data.notify.email;
         if (!mail.configured) {
-          msg += " Email: lipsește RESEND_API_KEY pe Vercel (Settings → Environment Variables → Redeploy).";
+          msg +=
+            " Email: configurează SMTP (SMTP_HOST/USER/PASS) sau RESEND_API_KEY pe Vercel, apoi Redeploy.";
         } else if (!mail.sent) {
           msg += ` Email: 0/${mail.recipients} — ${mail.detail || "trimitere eșuată"}`;
         } else {
