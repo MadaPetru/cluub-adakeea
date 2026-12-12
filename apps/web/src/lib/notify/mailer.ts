@@ -1,4 +1,3 @@
-import { Resend } from "resend";
 import nodemailer from "nodemailer";
 
 export type SendEmailInput = {
@@ -19,20 +18,12 @@ function smtpConfigured() {
   );
 }
 
-function resendKey() {
-  return process.env.RESEND_API_KEY?.trim() || "";
-}
-
-/**
- * Prefer personal mailbox when using SMTP; Resend test sender otherwise.
- */
 export function fromAddress() {
   return (
     process.env.EMAIL_FROM?.trim() ||
-    process.env.RESEND_FROM?.trim() ||
     (smtpConfigured()
       ? `Adakeea Grill <${process.env.SMTP_USER!.trim()}>`
-      : "Adakeea Grill <onboarding@resend.dev>")
+      : "Adakeea Grill")
   );
 }
 
@@ -58,19 +49,17 @@ function asList(value?: string | string[]) {
 }
 
 export function isMailConfigured() {
-  return smtpConfigured() || Boolean(resendKey());
+  return smtpConfigured();
 }
 
 export function mailTransportLabel() {
-  if (smtpConfigured()) return "smtp";
-  if (resendKey()) return "resend";
-  return "none";
+  return smtpConfigured() ? "smtp" : "none";
 }
 
-/** Prefer personal SMTP (Gmail / Workspace / Outlook); else Resend API. */
+/** Send via personal SMTP (Gmail App Password / Workspace / Outlook). */
 export async function sendEmail(input: SendEmailInput) {
   if (!isMailConfigured()) {
-    return { ok: false as const, skipped: true as const, detail: "SMTP sau RESEND_API_KEY lipsește" };
+    return { ok: false as const, skipped: true as const, detail: "SMTP (HOST/USER/PASS) lipsește" };
   }
 
   const to = asList(input.to);
@@ -79,55 +68,13 @@ export async function sendEmail(input: SendEmailInput) {
     return { ok: false as const, skipped: false as const, detail: "Niciun destinatar" };
   }
 
-  const replyTo = replyToAddress();
-
-  if (smtpConfigured() || process.env.RESEND_USE_SMTP === "true") {
-    return sendViaSmtp({ ...input, to, bcc, replyTo });
-  }
-
-  const resend = new Resend(resendKey());
-  const result = await resend.emails.send({
-    from: fromAddress(),
-    to: to.length ? to : [fromEmailOnly()],
-    bcc: bcc.length ? bcc : undefined,
-    replyTo,
-    subject: input.subject,
-    html: input.html,
-    text: input.text,
-  });
-
-  if (result.error) {
-    return { ok: false as const, skipped: false as const, detail: result.error.message };
-  }
-
-  return { ok: true as const, skipped: false as const, id: result.data?.id };
-}
-
-async function sendViaSmtp(input: {
-  to: string[];
-  bcc: string[];
-  replyTo: string;
-  subject: string;
-  html: string;
-  text?: string;
-}) {
-  const host = process.env.SMTP_HOST?.trim() || "smtp.resend.com";
+  const host = process.env.SMTP_HOST!.trim();
   const port = Number(process.env.SMTP_PORT || 465);
   const secure =
     process.env.SMTP_SECURE === "true" ||
     (process.env.SMTP_SECURE !== "false" && port === 465);
-  const user = process.env.SMTP_USER?.trim() || (smtpConfigured() ? "" : "resend");
-  const pass =
-    process.env.SMTP_PASS?.trim() ||
-    (process.env.RESEND_USE_SMTP === "true" ? resendKey() : "");
-
-  if (!user || !pass) {
-    return {
-      ok: false as const,
-      skipped: false as const,
-      detail: "SMTP_USER / SMTP_PASS incomplete",
-    };
-  }
+  const user = process.env.SMTP_USER!.trim();
+  const pass = process.env.SMTP_PASS!.trim();
 
   const transporter = nodemailer.createTransport({
     host,
@@ -139,9 +86,9 @@ async function sendViaSmtp(input: {
   try {
     const info = await transporter.sendMail({
       from: fromAddress(),
-      to: input.to.length ? input.to.join(", ") : fromEmailOnly(),
-      bcc: input.bcc.length ? input.bcc.join(", ") : undefined,
-      replyTo: input.replyTo,
+      to: to.length ? to.join(", ") : fromEmailOnly(),
+      bcc: bcc.length ? bcc.join(", ") : undefined,
+      replyTo: replyToAddress(),
       subject: input.subject,
       html: input.html,
       text: input.text,

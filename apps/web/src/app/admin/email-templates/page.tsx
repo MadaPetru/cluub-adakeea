@@ -65,7 +65,6 @@ export default function AdminEmailTemplatesPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [mailConfigured, setMailConfigured] = useState(false);
-  const [mailTransport, setMailTransport] = useState<string>("none");
   const [mailFrom, setMailFrom] = useState<string | null>(null);
   const [mailReplyTo, setMailReplyTo] = useState<string | null>(null);
   const [pushConfigured, setPushConfigured] = useState(false);
@@ -79,7 +78,6 @@ export default function AdminEmailTemplatesPage() {
         setMeta(d.meta ?? {});
         setPreview(d.preview ?? {});
         setMailConfigured(!!d.mail?.configured);
-        setMailTransport(d.mail?.transport || "none");
         setMailFrom(d.mail?.from ?? null);
         setMailReplyTo(d.mail?.replyTo ?? null);
         setPushConfigured(!!d.push?.configured);
@@ -166,14 +164,14 @@ export default function AdminEmailTemplatesPage() {
           <p className="mt-2 text-[#d7e2d6]">
             {mailConfigured ? (
               <>
-                Configurat ({mailTransport === "smtp" ? "SMTP personal" : "Resend"})
+                Configurat (SMTP)
                 {mailFrom ? ` · From: ${mailFrom}` : ""}
                 {mailReplyTo ? ` · Reply-To: ${mailReplyTo}` : ""}.
               </>
             ) : (
               <>
                 Configurează SMTP (<code>SMTP_HOST</code> / <code>SMTP_USER</code> / <code>SMTP_PASS</code>) pe
-                Vercel, sau <code>RESEND_API_KEY</code> cu domeniu verificat.
+                Vercel, apoi Redeploy.
               </>
             )}
           </p>
@@ -310,7 +308,7 @@ export default function AdminEmailTemplatesPage() {
               <div className="space-y-2 border-b border-black/8 bg-[#fafcf8] px-4 py-3 text-sm">
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">De la</span>
-                  <span className="font-semibold">{mailFrom || "Adakeea Grill <onboarding@resend.dev>"}</span>
+                  <span className="font-semibold">{mailFrom || "Adakeea Grill <madapetru4@gmail.com>"}</span>
                 </p>
                 <p>
                   <span className="inline-block w-16 text-[#6a7c70]">Reply</span>

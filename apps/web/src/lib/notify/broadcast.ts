@@ -12,7 +12,7 @@ import { getEmailTemplate } from "@/lib/notify/templates";
 import { EMAIL_TEMPLATE_KEYS } from "@/lib/notify/template-keys";
 import { SITE_NAME } from "@/lib/site";
 
-/** Resend-friendly BCC batch size (keeps other recipients hidden). */
+/** BCC batch size (keeps other recipients hidden). */
 const BCC_BATCH = 40;
 
 type MenuPayload = Parameters<typeof menuTemplateVars>[0];
@@ -43,7 +43,7 @@ async function sendBccBatches(input: {
   for (let i = 0; i < input.recipients.length; i += BCC_BATCH) {
     const bcc = input.recipients.slice(i, i + BCC_BATCH);
     // All app users in BCC so they cannot see each other.
-    // To = From mailbox (Resend requires a To; archive copy only).
+    // To = From mailbox (archive copy + valid To header).
     const result = await sendEmail({
       to: fromEmailOnly(),
       bcc,
@@ -76,7 +76,7 @@ export async function broadcastMenuCreated(menu: MenuPayload & { id?: string }) 
   let emailDetail = "";
 
   if (!isMailConfigured()) {
-    emailDetail = "RESEND_API_KEY lipsește";
+    emailDetail = "SMTP (HOST/USER/PASS) lipsește";
     await prisma.notificationLog.create({
       data: {
         channel: "email",
@@ -165,7 +165,7 @@ export async function broadcastEventCreated(event: EventPayload & { id?: string 
   let emailDetail = "";
 
   if (!isMailConfigured()) {
-    emailDetail = "RESEND_API_KEY lipsește";
+    emailDetail = "SMTP (HOST/USER/PASS) lipsește";
     await prisma.notificationLog.create({
       data: {
         channel: "email",

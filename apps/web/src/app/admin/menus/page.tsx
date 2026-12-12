@@ -204,7 +204,7 @@ export default function AdminMenusPage() {
         const mail = data.notify.email;
         if (!mail.configured) {
           msg +=
-            " Email: configurează SMTP (SMTP_HOST/USER/PASS) sau RESEND_API_KEY pe Vercel, apoi Redeploy.";
+            " Email: configurează SMTP (SMTP_HOST/USER/PASS) pe Vercel, apoi Redeploy.";
         } else if (!mail.sent) {
           msg += ` Email: 0/${mail.recipients} — ${mail.detail || "trimitere eșuată"}`;
         } else {
